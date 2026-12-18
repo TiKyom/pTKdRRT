@@ -87,23 +87,6 @@ export const demoArticles: Article[] = [
     created_at: "2026-12-18T04:00:00.000Z",
     updated_at: "2026-12-18T04:00:00.000Z",
   },
-  {
-    id: "demo-rumor",
-    slug: "las-ventanas-de-la-torre-encendida",
-    title: "Rumor: las ventanas de la torre se han encendido de madrugada",
-    summary:
-      "Vecinos de la plaza aseguran haber visto luces azules tras los cristales cerrados de la antigua torre.",
-    content:
-      "Desde el amanecer, varios vecinos han señalado movimientos y una luz azul tenue en la torre situada al norte de la plaza mayor. Los rumores continúan, aunque hasta ahora no hay confirmación oficial.\n\nEste espacio recoge conversaciones sobre lo que se cuenta por la ciudad. Los comentarios son anónimos y no admiten respuestas.",
-    category: "Rumores",
-    author: "Voz de la plaza",
-    featured: false,
-    image_url: null,
-    image_width: null,
-    image_height: null,
-    created_at: "2026-12-18T03:30:00.000Z",
-    updated_at: "2026-12-18T03:30:00.000Z",
-  },
 ];
 
 export type ArticleWithCount = Article & { comment_count: number };

@@ -2424,6 +2424,254 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.rumors-page {
+  min-height: 100vh;
+  padding: 34px 16px 70px;
+  background:
+    radial-gradient(circle at top right, rgb(189 77 59 / 8%), transparent 300px),
+    var(--paper);
+}
+
+.rumors-shell {
+  width: min(980px, 100%);
+  margin-inline: auto;
+}
+
+.rumors-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.rumors-header h1 {
+  margin: 3px 0 0;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1;
+}
+
+.rumors-kicker {
+  margin: 0;
+  color: var(--red-dark);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.rumors-back,
+.rumors-admin {
+  justify-self: start;
+  color: var(--forest);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rumors-admin {
+  justify-self: end;
+}
+
+.rumors-notice {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rumors-notice.error {
+  border-color: #e8c5bb;
+  color: var(--red-dark);
+}
+
+.rumor-compose {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 8px 30px rgb(32 61 55 / 6%);
+}
+
+.rumor-compose > label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.rumor-compose textarea {
+  width: 100%;
+  min-height: 118px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.rumor-compose-footer {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.rumor-file {
+  display: grid;
+  gap: 4px;
+  color: var(--forest);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rumor-file small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.rumor-file input {
+  max-width: 260px;
+  font-size: 9px;
+}
+
+.rumor-compose-footer button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--red);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rumor-compose > p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.rumor-grid {
+  columns: 2;
+  column-gap: 18px;
+}
+
+.rumor-card {
+  break-inside: avoid;
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 5px 18px rgb(32 61 55 / 5%);
+}
+
+.rumor-card-head {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rumor-anonymous {
+  color: var(--forest);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.rumor-card-head time {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.rumor-card-image {
+  height: 220px;
+  position: relative;
+  margin: 14px 14px 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--paper);
+}
+
+.rumor-card-image img {
+  object-fit: cover;
+}
+
+.rumor-card-body {
+  margin: 0;
+  padding: 16px;
+  color: var(--ink);
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 18px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rumor-moderation {
+  display: flex;
+  gap: 7px;
+  padding: 0 16px 14px;
+}
+
+.rumor-moderation form {
+  margin: 0;
+}
+
+.rumor-moderation button {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--red-dark);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rumors-empty {
+  break-inside: avoid;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .rumors-header {
+    grid-template-columns: 1fr auto;
+  }
+
+  .rumors-header > div {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-top: 18px;
+  }
+
+  .rumor-grid {
+    columns: 1;
+  }
+
+  .rumor-compose-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .rumor-compose-footer button {
+    width: 100%;
+  }
+}
+
 @media (max-width: 560px) {
   .account-actions {
     gap: 6px;

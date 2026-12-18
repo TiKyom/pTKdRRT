@@ -6,7 +6,7 @@ import type { NewsCategory } from "@/lib/database.types";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-const categories: NewsCategory[] = ["Portada", "Rumores", "Foro"];
+const categories: NewsCategory[] = ["Portada", "Foro"];
 
 function slugify(value: string) {
   return value

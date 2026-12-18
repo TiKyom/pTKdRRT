@@ -9,7 +9,7 @@ Requiere Node.js y npm. Crea un proyecto en Supabase y configura las variables a
 1. Copia `.env.example` a `.env.local`.
 2. En Supabase, aplica en orden `supabase/migrations/202612180001_initial_schema.sql` y `supabase/migrations/202612180002_news_images.sql` desde el SQL Editor. La segunda crea las columnas de fotos, el bucket y las políticas de almacenamiento.
    Aplica también `supabase/migrations/202612180003_comment_moderation_and_profiles.sql` para moderar comentarios y contabilizar cuentas registradas.
-   Finalmente aplica `supabase/migrations/202612180004_rumor_section.sql` para activar las secciones Portada, Rumores y Foro.
+   Finalmente aplica `supabase/migrations/202612180004_rumor_section.sql` y `supabase/migrations/202612180005_rumor_cards.sql`.
 3. Sustituye `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` por los valores de la sección API del proyecto Supabase.
 4. Ejecuta:
 
@@ -45,9 +45,10 @@ El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y
 - Comentarios: lectura pública; insertar requiere sesión y el UUID del autor debe coincidir con `auth.uid()`.
 - Imágenes: lectura pública desde el bucket `news-images`; solo administradores pueden subir, reemplazar o borrar archivos.
 - Los comentarios se muestran en `/noticias/[slug]` y tienen límite de 2.000 caracteres.
-- Las noticias se organizan en Portada, Rumores y Foro. Portada reúne todas las publicaciones.
-- Los artículos de Rumores aceptan comentarios anónimos sin respuestas; las demás noticias conservan comentarios asociados a cuentas.
-- Los comentarios anónimos de Rumores pueden incluir una imagen JPG, PNG, WebP, GIF o AVIF de hasta 8 MB.
+- Las noticias se organizan en Portada y Foro.
+- La sección `/rumores` tiene una estructura propia de tarjetas anónimas y no forma parte del sistema de noticias.
+- Los rumores pueden incluir una imagen JPG, PNG, WebP, GIF o AVIF de hasta 8 MB.
+- Solo los administradores pueden ocultar, eliminar o restaurar rumores.
 - Los administradores pueden esconder, eliminar o restaurar comentarios. Los comentarios moderados muestran el mensaje «Este comentario ha sido borrado por un moderador».
 - La portada muestra el número real de cuentas registradas y las personas presentes en la página mediante Supabase Realtime.
 - La cabecera usa la fecha actual del navegador. Las noticias muestran su fecha de creación y una marca de edición cuando cambió su `updated_at`.

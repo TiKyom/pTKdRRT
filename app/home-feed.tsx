@@ -133,16 +133,20 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
       <nav className="section-nav" aria-label="Secciones del periódico">
         <div className="wrap nav-inner">
           <Link href="/" className="nav-home" aria-label="Ir a portada">⌂</Link>
-          {sections.map((section) => (
-            <button
-              className={activeSection === section ? "nav-item active" : "nav-item"}
-              key={section}
-              onClick={() => setActiveSection(section)}
-              type="button"
-            >
-              {section}
-            </button>
-          ))}
+          {sections.map((section) =>
+            section === "Rumores" ? (
+              <Link className="nav-item" href="/rumores" key={section}>{section}</Link>
+            ) : (
+              <button
+                className={activeSection === section ? "nav-item active" : "nav-item"}
+                key={section}
+                onClick={() => setActiveSection(section)}
+                type="button"
+              >
+                {section}
+              </button>
+            ),
+          )}
           <Link href="#archivo" className="nav-archive">Archivo <span aria-hidden="true">⌄</span></Link>
         </div>
       </nav>
@@ -186,7 +190,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
                 <label className="search-box"><span aria-hidden="true">⌕</span><input aria-label="Buscar noticias" onChange={(event) => setQuery(event.target.value)} placeholder="Buscar en el periódico" value={query} /><kbd>/</kbd></label>
               </div>
               <div className="filter-row" role="group" aria-label="Filtrar noticias por sección">
-                {sections.map((section) => <button className={activeSection === section ? "filter-chip selected" : "filter-chip"} key={section} onClick={() => setActiveSection(section)} type="button">{section === "Portada" ? "Todas" : section}</button>)}
+                {(["Portada", "Foro"] as const).map((section) => <button className={activeSection === section ? "filter-chip selected" : "filter-chip"} key={section} onClick={() => setActiveSection(section)} type="button">{section === "Portada" ? "Todas" : section}</button>)}
               </div>
               <div className="story-list" aria-live="polite">
                 {filteredStories.length > 0 ? filteredStories.map((story, index) => (

@@ -4,7 +4,7 @@ create table if not exists public.news (
   title text not null check (char_length(btrim(title)) between 5 and 180),
   summary text not null check (char_length(btrim(summary)) between 10 and 400),
   content text not null check (char_length(btrim(content)) between 20 and 30000),
-  category text not null check (category in ('Portada', 'Rumores', 'Foro')),
+  category text not null check (category in ('Portada', 'Foro')),
   author text not null check (char_length(btrim(author)) between 2 and 100),
   featured boolean not null default false,
   created_at timestamptz not null default now(),

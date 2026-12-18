@@ -1,4 +1,14 @@
-export type NewsCategory = "Portada" | "Rumores" | "Foro";
+export type NewsCategory = "Portada" | "Foro";
+
+export type Rumor = {
+  id: string;
+  body: string;
+  image_url: string | null;
+  status: "visible" | "hidden" | "deleted";
+  moderated_at: string | null;
+  moderated_by: string | null;
+  created_at: string;
+};
 
 export type Article = {
   id: string;
@@ -67,6 +77,17 @@ export type Database = {
         { user_id: string; display_name: string | null; created_at: string },
         { user_id: string; display_name?: string | null; created_at?: string },
         Partial<{ display_name: string | null }>
+      >;
+      rumors: Table<
+        Rumor,
+        Omit<Rumor, "id" | "created_at" | "status" | "moderated_at" | "moderated_by"> & {
+          id?: string;
+          created_at?: string;
+          status?: "visible" | "hidden" | "deleted";
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+        },
+        Partial<Pick<Rumor, "status" | "moderated_at" | "moderated_by">>
       >;
     };
     Views: {
