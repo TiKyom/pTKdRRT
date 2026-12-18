@@ -169,7 +169,7 @@ export async function getArticleBySlug(slug: string): Promise<{
 
   const { data: comments, error: commentsError } = await supabase
     .from("comments")
-    .select("id, news_id, author_name, body, created_at")
+    .select("id, news_id, author_name, body, created_at, status, moderated_at, moderated_by")
     .eq("news_id", article.id)
     .order("created_at", { ascending: false });
 
@@ -179,6 +179,19 @@ export async function getArticleBySlug(slug: string): Promise<{
     configured: true,
     databaseError: Boolean(commentsError),
   };
+}
+
+export async function getCommunityStats(): Promise<{ registered: number; configured: boolean }> {
+  if (!isSupabaseConfigured()) return { registered: 0, configured: false };
+
+  const supabase = await createClient();
+  if (!supabase) return { registered: 0, configured: false };
+
+  const { count, error } = await supabase
+    .from("reader_profiles")
+    .select("user_id", { count: "exact", head: true });
+
+  return { registered: error ? 0 : (count ?? 0), configured: true };
 }
 
 export async function getArticleForAdmin(id: string) {

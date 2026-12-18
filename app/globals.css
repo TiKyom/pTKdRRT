@@ -15,6 +15,22 @@
   --blush: #f5e9e3;
 }
 
+:root[data-theme="dark"] {
+  --paper: #111b18;
+  --white: #17231f;
+  --ink: #edf3ef;
+  --muted: #a6b5ae;
+  --line: #31443d;
+  --forest: #82a898;
+  --forest-dark: #0b1210;
+  --red: #dd806e;
+  --red-dark: #efa290;
+  --gold: #dfbd75;
+  --mint: #24372f;
+  --blush: #412924;
+  color-scheme: dark;
+}
+
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
@@ -101,6 +117,59 @@ input:focus-visible {
 
 .utility-link {
   color: #f0c77e;
+}
+
+.utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-switch {
+  width: 42px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-switch-track {
+  width: 42px;
+  height: 24px;
+  display: block;
+  position: relative;
+  border: 1px solid rgb(231 238 232 / 35%);
+  border-radius: 999px;
+  background: #315d67;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 20%);
+}
+
+.theme-switch-thumb {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dff7ff;
+  color: #4a93ba;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+:root[data-theme="dark"] .theme-switch-track {
+  background: #202f42;
+  border-color: rgb(223 189 117 / 45%);
+}
+
+:root[data-theme="dark"] .theme-switch-thumb {
+  transform: translateX(17px);
+  background: #f1c96a;
+  color: #5d4a1d;
 }
 
 .masthead {
@@ -1880,6 +1949,51 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.moderated-comment {
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  color: var(--muted) !important;
+  font-style: italic;
+}
+
+.comment-moderation {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.comment-moderation form {
+  margin: 0;
+}
+
+.comment-moderation button,
+.comment-moderation .moderate-delete {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--forest);
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-moderation .moderate-delete {
+  border-color: #e8c5bb;
+  color: var(--red-dark);
+}
+
+.article-edited,
+.lead-edited {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+}
+
 .no-comments {
   margin: 18px 0 0;
   color: var(--muted);
@@ -2189,6 +2303,46 @@ input:focus-visible {
 .delete-button {
   border-color: #e8c5bb;
   color: var(--red-dark);
+}
+
+:root[data-theme="dark"] .comment-form,
+:root[data-theme="dark"] .comments-readonly,
+:root[data-theme="dark"] .admin-section,
+:root[data-theme="dark"] .auth-card,
+:root[data-theme="dark"] .comments-section,
+:root[data-theme="dark"] .rail-panel,
+:root[data-theme="dark"] .weather-panel,
+:root[data-theme="dark"] .news-section {
+  background: var(--white);
+}
+
+:root[data-theme="dark"] .comment-form textarea,
+:root[data-theme="dark"] .admin-form input,
+:root[data-theme="dark"] .admin-form textarea,
+:root[data-theme="dark"] .admin-form select,
+:root[data-theme="dark"] .auth-form input,
+:root[data-theme="dark"] .search-box input,
+:root[data-theme="dark"] .admin-row-actions a,
+:root[data-theme="dark"] .delete-button,
+:root[data-theme="dark"] .comment-moderation button {
+  background: #1d2b27;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .lead-art,
+:root[data-theme="dark"] .story-thumbnail,
+:root[data-theme="dark"] .cover-preview,
+:root[data-theme="dark"] .image-upload-button,
+:root[data-theme="dark"] .admin-role-label {
+  background: #20312b;
+}
+
+:root[data-theme="dark"] .comment-item,
+:root[data-theme="dark"] .admin-news-row,
+:root[data-theme="dark"] .archive-news-list,
+:root[data-theme="dark"] .archive-news-row {
+  border-color: var(--line);
 }
 
 .archive-page > .overline {

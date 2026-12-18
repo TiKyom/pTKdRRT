@@ -22,6 +22,9 @@ export type ArticleComment = {
   author_name: string;
   body: string;
   created_at: string;
+  status: "visible" | "hidden" | "deleted";
+  moderated_at: string | null;
+  moderated_by: string | null;
 };
 
 type CommentRow = ArticleComment & { user_id: string };
@@ -47,11 +50,19 @@ export type Database = {
       >;
       comments: Table<
         CommentRow,
-        Omit<CommentRow, "id" | "created_at"> & {
+        Omit<CommentRow, "id" | "created_at" | "status" | "moderated_at" | "moderated_by"> & {
           id?: string;
           created_at?: string;
+          status?: "visible" | "hidden" | "deleted";
+          moderated_at?: string | null;
+          moderated_by?: string | null;
         },
-        never
+        Partial<Pick<CommentRow, "status" | "moderated_at" | "moderated_by">>
+      >;
+      reader_profiles: Table<
+        { user_id: string; display_name: string | null; created_at: string },
+        { user_id: string; display_name?: string | null; created_at?: string },
+        Partial<{ display_name: string | null }>
       >;
     };
     Views: {

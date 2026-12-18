@@ -8,6 +8,7 @@ Requiere Node.js y npm. Crea un proyecto en Supabase y configura las variables a
 
 1. Copia `.env.example` a `.env.local`.
 2. En Supabase, aplica en orden `supabase/migrations/202612180001_initial_schema.sql` y `supabase/migrations/202612180002_news_images.sql` desde el SQL Editor. La segunda crea las columnas de fotos, el bucket y las políticas de almacenamiento.
+   Aplica también `supabase/migrations/202612180003_comment_moderation_and_profiles.sql` para moderar comentarios y contabilizar cuentas registradas.
 3. Sustituye `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` por los valores de la sección API del proyecto Supabase.
 4. Ejecuta:
 
@@ -43,6 +44,10 @@ El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y
 - Comentarios: lectura pública; insertar requiere sesión y el UUID del autor debe coincidir con `auth.uid()`.
 - Imágenes: lectura pública desde el bucket `news-images`; solo administradores pueden subir, reemplazar o borrar archivos.
 - Los comentarios se muestran en `/noticias/[slug]` y tienen límite de 2.000 caracteres.
+- Los administradores pueden esconder, eliminar o restaurar comentarios. Los comentarios moderados muestran el mensaje «Este comentario ha sido borrado por un moderador».
+- La portada muestra el número real de cuentas registradas y las personas presentes en la página mediante Supabase Realtime.
+- La cabecera usa la fecha actual del navegador. Las noticias muestran su fecha de creación y una marca de edición cuando cambió su `updated_at`.
+- El interruptor superior permite alternar entre modo claro y oscuro; la preferencia se guarda en el navegador.
 - El formulario de administración permite subir una portada o insertar fotos en el texto donde esté el cursor. Los bloques internos se guardan como `![texto alternativo|1200x800](URL)` y se pueden mover, editar o quitar desde el campo de noticia.
 - Los archivos aceptados son JPG, PNG, WebP, GIF y AVIF hasta 8 MB. Los marcos conservan la proporción real de cada imagen.
 - La migración carga noticias de demostración en la base. El contenido inicial puede editarse o eliminarse desde el panel.

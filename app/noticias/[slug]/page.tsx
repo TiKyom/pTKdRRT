@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { postComment } from "@/app/actions/comments";
+import { moderateComment, postComment } from "@/app/actions/comments";
 import { getCurrentUser } from "@/lib/auth";
 import { getArticleBySlug } from "@/lib/news";
 
@@ -48,6 +48,10 @@ async function ArticleContent({
   const [result, user] = await Promise.all([getArticleBySlug(slug), getCurrentUser()]);
   if (!result.article && !result.databaseError) notFound();
   const article = result.article;
+  const isAdmin = Boolean(user?.app_metadata.role === "admin");
+  const visibleCommentCount = article
+    ? result.comments.filter((comment) => !comment.status || comment.status === "visible").length
+    : 0;
 
   return (
     <main className="wrap article-page">
@@ -59,6 +63,11 @@ async function ArticleContent({
           <h1>{article.title}</h1>
           <p className="article-deck">{article.summary}</p>
           <div className="article-author"><span className="byline-avatar">{article.author.slice(0, 2).toUpperCase()}</span><span><b>{article.author}</b><small>Redacción del Reino Real de Tluexia</small></span></div>
+          {article.updated_at !== article.created_at && (
+            <p className="article-edited">
+              Editado el día {new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(article.updated_at))}
+            </p>
+          )}
           {article.image_url && article.image_width && article.image_height && <figure className="article-cover" style={{ aspectRatio: `${article.image_width} / ${article.image_height}` }}><Image alt={article.title} fill priority sizes="(max-width: 760px) 100vw, 760px" src={article.image_url} /></figure>}
           <div className="article-rule" />
           <div className="article-body">{article.content.split(/\n\s*\n/).map((paragraph, index) => {
@@ -70,9 +79,10 @@ async function ArticleContent({
         </article>
 
         <section className="comments-section" id="comentarios" aria-labelledby="comments-title">
-          <div className="comments-heading"><div><p className="overline">LA PLAZA SIGUE ABIERTA</p><h2 id="comments-title">Comentarios <span>{result.comments.length}</span></h2></div><Link href="/" className="comments-back">Periódico TK</Link></div>
+          <div className="comments-heading"><div><p className="overline">LA PLAZA SIGUE ABIERTA</p><h2 id="comments-title">Comentarios <span>{visibleCommentCount}</span></h2></div><Link href="/" className="comments-back">Periódico TK</Link></div>
           {query.error === "comentario" && <div className="form-error" role="alert">No se pudo publicar. Revisa que el comentario tenga entre 1 y 2.000 caracteres.</div>}
           {query.error === "configuracion" && <div className="form-error" role="alert">La conexión con la base de datos no está disponible.</div>}
+          {query.error === "moderacion" && <div className="form-error" role="alert">No se pudo actualizar la moderación del comentario.</div>}
           {result.configured && user ? (
             <form action={postComment} className="comment-form">
               <input name="news_id" type="hidden" value={article.id} />
@@ -85,7 +95,36 @@ async function ArticleContent({
             <div className="comments-readonly"><p>{result.configured ? "Inicia sesión con una cuenta de lector para participar." : "Los comentarios se activarán al conectar Supabase."}</p>{result.configured && <Link href={`/login?next=${encodeURIComponent(`/noticias/${article.slug}#comentarios`)}`}>Iniciar sesión o registrarse →</Link>}</div>
           )}
           {result.comments.length > 0 ? (
-            <div className="comment-list">{result.comments.map((comment) => <article className="comment-item" key={comment.id}><div className="comment-avatar">{comment.author_name.slice(0, 2).toUpperCase()}</div><div className="comment-content"><div className="comment-meta"><b>{comment.author_name}</b><time dateTime={comment.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(comment.created_at))}</time></div><p>{comment.body}</p></div></article>)}</div>
+            <div className="comment-list">{result.comments.map((comment) => {
+              const moderated = comment.status === "hidden" || comment.status === "deleted";
+              return (
+                <article className="comment-item" key={comment.id}>
+                  {!moderated && <div className="comment-avatar">{comment.author_name.slice(0, 2).toUpperCase()}</div>}
+                  <div className="comment-content">
+                    {!moderated ? (
+                      <>
+                        <div className="comment-meta"><b>{comment.author_name}</b><time dateTime={comment.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(comment.created_at))}</time></div>
+                        <p>{comment.body}</p>
+                      </>
+                    ) : (
+                      <p className="moderated-comment">Este comentario ha sido borrado por un moderador</p>
+                    )}
+                    {isAdmin && (
+                      <div className="comment-moderation">
+                        {moderated ? (
+                          <form action={moderateComment}><input name="id" type="hidden" value={comment.id} /><input name="slug" type="hidden" value={article.slug} /><input name="status" type="hidden" value="visible" /><button type="submit">Restaurar</button></form>
+                        ) : (
+                          <>
+                            <form action={moderateComment}><input name="id" type="hidden" value={comment.id} /><input name="slug" type="hidden" value={article.slug} /><input name="status" type="hidden" value="hidden" /><button type="submit">Esconder</button></form>
+                            <form action={moderateComment}><input name="id" type="hidden" value={comment.id} /><input name="slug" type="hidden" value={article.slug} /><input name="status" type="hidden" value="deleted" /><button className="moderate-delete" type="submit">Eliminar</button></form>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}</div>
           ) : (
             <p className="no-comments">Todavía no hay comentarios. Esta conversación empieza contigo.</p>
           )}

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { signOut } from "@/app/actions/auth";
 import type { ArticleWithCount } from "@/lib/news";
+import { createClient } from "@/lib/supabase/client";
 
 const sections = ["Todo", "Consejo", "Frontera", "Cultura", "Foro"] as const;
 
@@ -13,15 +14,69 @@ type HomeFeedProps = {
   configured: boolean;
   databaseError: boolean;
   user: { id: string; email: string; displayName: string; isAdmin: boolean } | null;
+  registeredCount: number;
 };
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("es", { day: "numeric", month: "short" }).format(new Date(value));
 }
 
-export function HomeFeed({ articles, configured, databaseError, user }: HomeFeedProps) {
+export function HomeFeed({ articles, configured, databaseError, user, registeredCount }: HomeFeedProps) {
   const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("Todo");
   const [query, setQuery] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">(
+    () => (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
+  );
+  const [editionDate, setEditionDate] = useState("Edición de hoy");
+  const [onlineCount, setOnlineCount] = useState(1);
+
+  useEffect(() => {
+    const formattedDate = new Intl.DateTimeFormat("es", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    }).format(new Date());
+    const timer = window.setTimeout(
+      () => setEditionDate(`Edición del ${formattedDate}`),
+      0,
+    );
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!configured) {
+      return;
+    }
+
+    const supabase = createClient();
+    const channel = supabase.channel("tluexia-online", {
+      config: { presence: { key: crypto.randomUUID() } },
+    });
+
+    channel.on("presence", { event: "sync" }, () => {
+      setOnlineCount(Math.max(1, Object.keys(channel.presenceState()).length));
+    });
+
+    void channel.subscribe(async (status) => {
+      if (status === "SUBSCRIBED") {
+        await channel.track({
+          page: window.location.pathname,
+          connected_at: new Date().toISOString(),
+        });
+      }
+    });
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [configured]);
+
+  function toggleTheme() {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    localStorage.setItem("tluexia-theme", nextTheme);
+  }
   const featuredArticle = articles.find((article) => article.featured) ?? articles[0];
   const remainingArticles = articles.filter((article) => article.id !== featuredArticle?.id);
   const filteredStories = remainingArticles.filter((story) => {
@@ -35,9 +90,22 @@ export function HomeFeed({ articles, configured, databaseError, user }: HomeFeed
     <div className="site-shell">
       <div className="utility-bar">
         <div className="utility-inner">
-          <span className="edition"><i className="live-dot" /> Edición del viernes, 18 de diciembre</span>
+          <span className="edition"><i className="live-dot" /> {editionDate}</span>
           <span className="utility-note">Año 243 del Reino · Tomo XXVII</span>
-          <Link href="#foro" className="utility-link">Comunidad del reino <span aria-hidden="true">↗</span></Link>
+          <div className="utility-actions">
+            <button
+              aria-label={theme === "light" ? "Activar modo oscuro" : "Activar modo claro"}
+              aria-pressed={theme === "dark"}
+              className="theme-switch"
+              onClick={toggleTheme}
+              type="button"
+            >
+              <span className="theme-switch-track" aria-hidden="true">
+                <span className="theme-switch-thumb">{theme === "light" ? "☀" : "☾"}</span>
+              </span>
+            </button>
+            <Link href="#foro" className="utility-link">Comunidad del reino <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
       </div>
 
@@ -101,6 +169,9 @@ export function HomeFeed({ articles, configured, databaseError, user }: HomeFeed
                   <h1 id="lead-title"><Link href={`/noticias/${featuredArticle.slug}`}>{featuredArticle.title}</Link></h1>
                   <p className="lead-summary">{featuredArticle.summary}</p>
                   <div className="story-byline"><span className="byline-avatar">{featuredArticle.author.slice(0, 2).toUpperCase()}</span><span><b>{featuredArticle.author}</b><small>Redacción del reino · {formatDate(featuredArticle.created_at)}</small></span><Link href={`/noticias/${featuredArticle.slug}#comentarios`} className="comment-link">{featuredArticle.comment_count} respuestas <span aria-hidden="true">↗</span></Link></div>
+                  {featuredArticle.updated_at !== featuredArticle.created_at && (
+                    <p className="lead-edited">Editado el día {new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(featuredArticle.updated_at))}</p>
+                  )}
                   {user?.isAdmin && <Link className="inline-edit-link" href={`/admin/noticias/${featuredArticle.id}`}>Editar esta noticia</Link>}
                 </div>
               </article>
@@ -120,7 +191,7 @@ export function HomeFeed({ articles, configured, databaseError, user }: HomeFeed
                 {filteredStories.length > 0 ? filteredStories.map((story, index) => (
                   <article className="story-row" key={story.id}>
                     <span className="story-index">{String(index + 1).padStart(2, "0")}</span>
-                    <div className="story-row-copy"><div className="story-row-meta"><span>{story.category}</span><span>{formatDate(story.created_at)}</span></div><h3><Link href={`/noticias/${story.slug}`}>{story.title}</Link></h3><p>{story.summary}</p><div className="story-row-foot"><span>Por {story.author}</span><Link href={`/noticias/${story.slug}#comentarios`}>{story.comment_count} comentarios</Link><span className="story-marker">{story.category}</span>{user?.isAdmin && <Link href={`/admin/noticias/${story.id}`}>Editar</Link>}</div></div>
+                    <div className="story-row-copy"><div className="story-row-meta"><span>{story.category}</span><span>{formatDate(story.created_at)}{story.updated_at !== story.created_at ? ` · editada el ${formatDate(story.updated_at)}` : ""}</span></div><h3><Link href={`/noticias/${story.slug}`}>{story.title}</Link></h3><p>{story.summary}</p><div className="story-row-foot"><span>Por {story.author}</span><Link href={`/noticias/${story.slug}#comentarios`}>{story.comment_count} comentarios</Link><span className="story-marker">{story.category}</span>{user?.isAdmin && <Link href={`/admin/noticias/${story.id}`}>Editar</Link>}</div></div>
                     <Link href={`/noticias/${story.slug}`} className={story.image_url ? "story-thumbnail has-thumbnail" : "story-thumbnail"} style={story.image_width && story.image_height ? { aspectRatio: `${story.image_width} / ${story.image_height}` } : undefined} aria-label={`Leer ${story.title}`}>
                       {story.image_url ? <Image alt={story.title} fill sizes="(max-width: 560px) 84px, 150px" src={story.image_url} /> : <span className="thumbnail-placeholder" aria-hidden="true">{story.category.slice(0, 2).toUpperCase()}<i>TK</i></span>}
                       <span className="row-arrow" aria-hidden="true">↗</span>
@@ -136,7 +207,7 @@ export function HomeFeed({ articles, configured, databaseError, user }: HomeFeed
             <section className="rail-panel forum-panel" id="foro" aria-labelledby="forum-title">
               <div className="panel-topline"><span className="status-light" /> PLAZA DEL REINO <span className="panel-live">EN VIVO</span></div>
               <div className="forum-intro"><span className="forum-glyph" aria-hidden="true">✳</span><div><h2 id="forum-title">El foro de Tluexia</h2><p>La conversación continúa aquí.</p></div></div>
-              <div className="forum-stats"><span><b>2.418</b><small>miembros</small></span><span><b>36</b><small>en línea</small></span><span><b>128</b><small>temas hoy</small></span></div>
+              <div className="forum-stats"><span><b>{registeredCount.toLocaleString("es")}</b><small>miembros</small></span><span><b>{onlineCount}</b><small>en línea</small></span><span><b>{articles.length}</b><small>temas hoy</small></span></div>
               <div className="discussion-head"><span>NOTICIAS PARA CONVERSAR</span><span>RESPUESTAS</span></div>
               <div className="discussion-list">{discussionStories.length > 0 ? discussionStories.map((article, index) => <Link className="discussion-row" href={`/noticias/${article.slug}#comentarios`} key={article.id}><span className="discussion-rank">0{index + 1}</span><span className="discussion-copy"><b>{article.title}</b><small>{article.category} · comenta la noticia</small></span><span className="reply-count">{article.comment_count}</span></Link>) : <p className="empty-discussions">Las conversaciones aparecerán al publicar noticias.</p>}</div>
               <Link className="forum-bottom-link" href={featuredArticle ? `/noticias/${featuredArticle.slug}#comentarios` : "/login"}>Ir a los comentarios <span aria-hidden="true">→</span></Link>

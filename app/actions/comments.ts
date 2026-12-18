@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function postComment(formData: FormData) {
@@ -42,4 +42,33 @@ export async function postComment(formData: FormData) {
   revalidatePath(articlePath);
   revalidatePath("/");
   redirect(`${articlePath}#comentarios`);
+}
+
+export async function moderateComment(formData: FormData) {
+  await requireAdmin();
+
+  const id = String(formData.get("id") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (!id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) redirect("/");
+  if (!["visible", "hidden", "deleted"].includes(status)) redirect(`/noticias/${slug}?error=comentario#comentarios`);
+
+  const supabase = await createClient();
+  if (!supabase) redirect(`/noticias/${slug}?error=configuracion#comentarios`);
+
+  const user = await getCurrentUser();
+  const { error } = await supabase
+    .from("comments")
+    .update({
+      status: status as "visible" | "hidden" | "deleted",
+      moderated_at: status === "visible" ? null : new Date().toISOString(),
+      moderated_by: status === "visible" ? null : user?.id ?? null,
+    })
+    .eq("id", id);
+
+  if (error) redirect(`/noticias/${slug}?error=moderacion#comentarios`);
+
+  revalidatePath(`/noticias/${slug}`);
+  revalidatePath("/");
+  redirect(`/noticias/${slug}#comentarios`);
 }

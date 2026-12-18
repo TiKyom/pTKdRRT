@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { getNewsFeed } from "@/lib/news";
+import { getCommunityStats, getNewsFeed } from "@/lib/news";
 import { HomeFeed } from "@/app/home-feed";
 
 export default function Home() {
@@ -14,7 +14,11 @@ export default function Home() {
 
 async function HomeContent() {
   await connection();
-  const [feed, user] = await Promise.all([getNewsFeed(), getCurrentUser()]);
+  const [feed, user, community] = await Promise.all([
+    getNewsFeed(),
+    getCurrentUser(),
+    getCommunityStats(),
+  ]);
   const currentUser = user
     ? {
         id: user.id,
@@ -33,6 +37,7 @@ async function HomeContent() {
       configured={feed.configured}
       databaseError={feed.databaseError}
       user={currentUser}
+      registeredCount={community.registered}
     />
   );
 }
