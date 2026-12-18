@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { moderateRumor, publishRumor } from "@/app/actions/rumors";
+import { moderateRumor } from "@/app/actions/rumors";
+import { RumorComposer } from "@/app/rumores/rumor-composer";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { Rumor } from "@/lib/database.types";
@@ -12,6 +13,8 @@ const demoRumors: Rumor[] = [
     id: "demo-rumor-1",
     body: "Mi primer amor. Nunca pude decirle lo que sentía, aunque estuviera frente a mí. A veces todavía me pregunto qué habría pasado si hubiera encontrado las palabras.",
     image_url: null,
+    image_width: null,
+    image_height: null,
     status: "visible",
     moderated_at: null,
     moderated_by: null,
@@ -21,6 +24,8 @@ const demoRumors: Rumor[] = [
     id: "demo-rumor-2",
     body: "Hay una plaza que solo aparece los viernes. Cuando cierro los ojos todavía recuerdo la música, las linternas y una puerta que ya no existe.",
     image_url: null,
+    image_width: null,
+    image_height: null,
     status: "visible",
     moderated_at: null,
     moderated_by: null,
@@ -90,29 +95,26 @@ async function RumorsContent({
         {databaseError && <div className="rumors-notice error">No se pudo cargar el tablero de rumores.</div>}
         {query.error && <div className="rumors-notice error" role="alert">{errors[query.error] ?? "No se pudo completar la solicitud."}</div>}
 
-        <form action={publishRumor} className="rumor-compose">
-          <label htmlFor="rumor-body">¿Qué secreto quieres compartir?</label>
-          <textarea id="rumor-body" name="body" maxLength={5000} placeholder="Escribe tu rumor sin revelar tu identidad…" required rows={5} />
-          <div className="rumor-compose-footer">
-            <label className="rumor-file">Añadir imagen <small>Máximo 8 MB</small><input accept="image/jpeg,image/png,image/webp,image/gif,image/avif" name="image" type="file" /></label>
-            <button type="submit">Publicar anónimamente</button>
-          </div>
-          <p>Tu publicación no mostrará nombre ni cuenta.</p>
-        </form>
+        <RumorComposer />
 
         <section className="rumor-grid" aria-label="Confidencias públicas">
           {rumors.map((rumor) => (
             <article className="rumor-card" key={rumor.id}>
-              <div className="rumor-card-head">
-                <span className="rumor-anonymous">Anónimo</span>
-                <time dateTime={rumor.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(rumor.created_at))}</time>
-              </div>
-              {rumor.image_url && (
-                <div className="rumor-card-image">
-                  <Image alt="Imagen adjunta al rumor" fill sizes="(max-width: 760px) 100vw, 560px" src={rumor.image_url} />
+              <Link className="rumor-card-link" href={`/rumores/${rumor.id}`}>
+                <div className="rumor-card-head">
+                  <span className="rumor-anonymous">Anónimo</span>
+                  <time dateTime={rumor.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(rumor.created_at))}</time>
                 </div>
-              )}
-              <p className="rumor-card-body">{rumor.status === "hidden" || rumor.status === "deleted" ? "Esta confidencia fue ocultada por un moderador." : rumor.body}</p>
+                {rumor.image_url && rumor.image_width && rumor.image_height && (
+                  <div
+                    className="rumor-card-image"
+                    style={{ aspectRatio: `${rumor.image_width} / ${rumor.image_height}` }}
+                  >
+                    <Image alt="Imagen adjunta al rumor" fill sizes="(max-width: 760px) 100vw, 560px" src={rumor.image_url} />
+                  </div>
+                )}
+                <p className="rumor-card-body">{rumor.status === "hidden" || rumor.status === "deleted" ? "Esta confidencia fue ocultada por un moderador." : rumor.body}</p>
+              </Link>
               {isAdmin && (
                 <div className="rumor-moderation">
                   {rumor.status === "visible" ? (

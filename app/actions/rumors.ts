@@ -16,6 +16,8 @@ export async function publishRumor(formData: FormData) {
   if (!supabase) redirect("/rumores?error=configuracion");
 
   let imageUrl: string | null = null;
+  let imageWidth: number | null = null;
+  let imageHeight: number | null = null;
   const image = formData.get("image");
   if (image instanceof File && image.size > 0) {
     if (!allowedTypes.has(image.type) || image.size > MAX_IMAGE_BYTES) {
@@ -29,11 +31,26 @@ export async function publishRumor(formData: FormData) {
       .upload(path, image, { contentType: image.type, upsert: false });
     if (uploadError) redirect("/rumores?error=imagen");
     imageUrl = supabase.storage.from("rumor-images").getPublicUrl(path).data.publicUrl;
+    imageWidth = Number(formData.get("image_width") ?? 0);
+    imageHeight = Number(formData.get("image_height") ?? 0);
+    if (
+      !Number.isInteger(imageWidth) ||
+      !Number.isInteger(imageHeight) ||
+      imageWidth < 1 ||
+      imageHeight < 1 ||
+      imageWidth > 12000 ||
+      imageHeight > 12000
+    ) {
+      await supabase.storage.from("rumor-images").remove([path]);
+      redirect("/rumores?error=imagen");
+    }
   }
 
   const { error } = await supabase.from("rumors").insert({
     body,
     image_url: imageUrl,
+    image_width: imageWidth,
+    image_height: imageHeight,
   });
   if (error) redirect("/rumores?error=publicar");
 

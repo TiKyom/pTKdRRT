@@ -48,6 +48,7 @@ El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y
 - Las noticias se organizan en Portada y Foro.
 - La sección `/rumores` tiene una estructura propia de tarjetas anónimas y no forma parte del sistema de noticias.
 - Los rumores pueden incluir una imagen JPG, PNG, WebP, GIF o AVIF de hasta 8 MB.
+- Las tarjetas de rumores conservan la proporción original de la imagen y cada rumor puede abrirse en `/rumores/[id]` a tamaño amplio.
 - Solo los administradores pueden ocultar, eliminar o restaurar rumores.
 - Los administradores pueden esconder, eliminar o restaurar comentarios. Los comentarios moderados muestran el mensaje «Este comentario ha sido borrado por un moderador».
 - La portada muestra el número real de cuentas registradas y las personas presentes en la página mediante Supabase Realtime.

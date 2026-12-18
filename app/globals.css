@@ -2574,6 +2574,15 @@ input:focus-visible {
   box-shadow: 0 5px 18px rgb(32 61 55 / 5%);
 }
 
+.rumor-card-link {
+  display: block;
+  color: inherit;
+}
+
+.rumor-card-link:hover .rumor-card-body {
+  color: var(--red-dark);
+}
+
 .rumor-card-head {
   min-height: 46px;
   display: flex;
@@ -2596,7 +2605,8 @@ input:focus-visible {
 }
 
 .rumor-card-image {
-  height: 220px;
+  width: calc(100% - 28px);
+  height: auto;
   position: relative;
   margin: 14px 14px 0;
   overflow: hidden;
@@ -2645,6 +2655,119 @@ input:focus-visible {
   break-inside: avoid;
   color: var(--muted);
   text-align: center;
+}
+
+.rumor-composer-error {
+  color: var(--red-dark) !important;
+  font-weight: 700;
+}
+
+.rumor-detail-page {
+  min-height: 100vh;
+  padding: 34px 16px 70px;
+  background:
+    radial-gradient(circle at top left, rgb(189 77 59 / 8%), transparent 320px),
+    var(--paper);
+}
+
+.rumor-detail-shell {
+  width: min(760px, 100%);
+  margin-inline: auto;
+}
+
+.rumor-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.rumor-detail-header a {
+  color: var(--forest);
+  letter-spacing: 0;
+}
+
+.rumor-detail-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 12px 38px rgb(32 61 55 / 8%);
+}
+
+.rumor-detail-meta {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rumor-detail-meta span {
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rumor-detail-meta time {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.rumor-detail-image {
+  width: 100%;
+  height: auto;
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.rumor-detail-image img {
+  object-fit: contain;
+}
+
+.rumor-detail-body {
+  margin: 0;
+  padding: 24px;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(20px, 4vw, 28px);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rumor-detail-body.moderated {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.rumor-detail-moderation {
+  display: flex;
+  gap: 8px;
+  padding: 0 24px 20px;
+}
+
+.rumor-detail-moderation form {
+  margin: 0;
+}
+
+.rumor-detail-moderation button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--red-dark);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 @media (max-width: 700px) {

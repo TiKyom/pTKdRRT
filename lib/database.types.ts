@@ -4,6 +4,8 @@ export type Rumor = {
   id: string;
   body: string;
   image_url: string | null;
+  image_width: number | null;
+  image_height: number | null;
   status: "visible" | "hidden" | "deleted";
   moderated_at: string | null;
   moderated_by: string | null;
@@ -80,12 +82,14 @@ export type Database = {
       >;
       rumors: Table<
         Rumor,
-        Omit<Rumor, "id" | "created_at" | "status" | "moderated_at" | "moderated_by"> & {
+        Omit<Rumor, "id" | "created_at" | "status" | "moderated_at" | "moderated_by" | "image_width" | "image_height"> & {
           id?: string;
           created_at?: string;
           status?: "visible" | "hidden" | "deleted";
           moderated_at?: string | null;
           moderated_by?: string | null;
+          image_width?: number | null;
+          image_height?: number | null;
         },
         Partial<Pick<Rumor, "status" | "moderated_at" | "moderated_by">>
       >;
