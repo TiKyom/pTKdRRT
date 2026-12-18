@@ -4,7 +4,7 @@ create table if not exists public.news (
   title text not null check (char_length(btrim(title)) between 5 and 180),
   summary text not null check (char_length(btrim(summary)) between 10 and 400),
   content text not null check (char_length(btrim(content)) between 20 and 30000),
-  category text not null check (category in ('Consejo', 'Frontera', 'Cultura', 'Foro')),
+  category text not null check (category in ('Portada', 'Rumores', 'Foro')),
   author text not null check (char_length(btrim(author)) between 2 and 100),
   featured boolean not null default false,
   created_at timestamptz not null default now(),
@@ -112,7 +112,7 @@ values
   La primera etapa conectará el mercado viejo con los jardines del distrito alto. Los vecinos podrán recorrerla desde el próximo sábado, mientras continúan las obras en los embarcaderos del sur.
 
   La redacción seguirá el proyecto y recogerá testimonios de las comarcas que viven junto al río.$body$,
-    'Consejo',
+    'Portada',
     'Mara Veld',
     true
   ),
@@ -123,7 +123,7 @@ values
     $body$El Archivo de Invierno abrirá una sala de consulta pública para investigadores y lectores. La colección reúne mapas, cartas y registros de viaje del reinado de Alaric II.
 
   Las visitas comenzarán la próxima semana con reserva previa en la biblioteca del Consejo. Una guía acompañará a los grupos durante el recorrido.$body$,
-    'Consejo',
+    'Portada',
     'Mara Veld',
     false
   ),
@@ -134,7 +134,7 @@ values
     $body$Los puestos de guardia confirmaron la reapertura del paso de Ardan al amanecer. Las caravanas deberán circular en grupos pequeños mientras se retiran los últimos desprendimientos.
 
   La oficina de caminos recomienda consultar los avisos locales antes de emprender el viaje y agradeció el trabajo de las cuadrillas de las aldeas altas.$body$,
-    'Frontera',
+    'Portada',
     'Ivo de Liria',
     false
   ),
@@ -145,7 +145,7 @@ values
     $body$El carillón de San Telmo volverá a sonar al caer la tarde durante la Fiesta de las Linternas. La restauración, realizada por artesanos de la capital, conservó las marcas de fundición originales.
 
   El programa de celebraciones comenzará el próximo jueves con música en la plaza mayor y recorridos guiados por el barrio antiguo.$body$,
-    'Cultura',
+    'Portada',
     'Nerea Sol',
     false
   ),

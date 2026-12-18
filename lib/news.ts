@@ -10,7 +10,7 @@ export const demoArticles: Article[] = [
       "Tras años de silencio, Tluexia recupera el paseo de ribera y abre un nuevo capítulo para sus barrios más antiguos.",
     content:
       "Durante años, la ribera fue una frontera cotidiana entre la ciudad y el agua. Esta semana, el Consejo anunció la reapertura del paseo y un plan de restauración para los muelles históricos.\n\nLa primera etapa conectará el mercado viejo con los jardines del distrito alto. Los vecinos podrán recorrerla desde el próximo sábado, mientras continúan las obras en los embarcaderos del sur.\n\nLa redacción seguirá el proyecto y recogerá testimonios de las comarcas que viven junto al río.",
-    category: "Consejo",
+    category: "Portada",
     author: "Mara Veld",
     featured: true,
     image_url: null,
@@ -27,7 +27,7 @@ export const demoArticles: Article[] = [
       "Por primera vez en tres generaciones, los cronistas podrán consultar los mapas del reinado de Alaric II.",
     content:
       "El Archivo de Invierno abrirá una sala de consulta pública para investigadores y lectores. La colección reúne mapas, cartas y registros de viaje del reinado de Alaric II.\n\nLas visitas comenzarán la próxima semana con reserva previa en la biblioteca del Consejo. Una guía acompañará a los grupos durante el recorrido.",
-    category: "Consejo",
+    category: "Portada",
     author: "Mara Veld",
     featured: false,
     image_url: null,
@@ -44,7 +44,7 @@ export const demoArticles: Article[] = [
       "Mercaderes y guías confirman el paso seguro por el desfiladero de Ardan tras las nevadas.",
     content:
       "Los puestos de guardia confirmaron la reapertura del paso de Ardan al amanecer. Las caravanas deberán circular en grupos pequeños mientras se retiran los últimos desprendimientos.\n\nLa oficina de caminos recomienda consultar los avisos locales antes de emprender el viaje y agradeció el trabajo de las cuadrillas de las aldeas altas.",
-    category: "Frontera",
+    category: "Portada",
     author: "Ivo de Liria",
     featured: false,
     image_url: null,
@@ -61,7 +61,7 @@ export const demoArticles: Article[] = [
       "La restauración del carillón inaugura el calendario de la Fiesta de las Linternas.",
     content:
       "El carillón de San Telmo volverá a sonar al caer la tarde durante la Fiesta de las Linternas. La restauración, realizada por artesanos de la capital, conservó las marcas de fundición originales.\n\nEl programa de celebraciones comenzará el próximo jueves con música en la plaza mayor y recorridos guiados por el barrio antiguo.",
-    category: "Cultura",
+    category: "Portada",
     author: "Nerea Sol",
     featured: false,
     image_url: null,
@@ -86,6 +86,23 @@ export const demoArticles: Article[] = [
     image_height: null,
     created_at: "2026-12-18T04:00:00.000Z",
     updated_at: "2026-12-18T04:00:00.000Z",
+  },
+  {
+    id: "demo-rumor",
+    slug: "las-ventanas-de-la-torre-encendida",
+    title: "Rumor: las ventanas de la torre se han encendido de madrugada",
+    summary:
+      "Vecinos de la plaza aseguran haber visto luces azules tras los cristales cerrados de la antigua torre.",
+    content:
+      "Desde el amanecer, varios vecinos han señalado movimientos y una luz azul tenue en la torre situada al norte de la plaza mayor. Los rumores continúan, aunque hasta ahora no hay confirmación oficial.\n\nEste espacio recoge conversaciones sobre lo que se cuenta por la ciudad. Los comentarios son anónimos y no admiten respuestas.",
+    category: "Rumores",
+    author: "Voz de la plaza",
+    featured: false,
+    image_url: null,
+    image_width: null,
+    image_height: null,
+    created_at: "2026-12-18T03:30:00.000Z",
+    updated_at: "2026-12-18T03:30:00.000Z",
   },
 ];
 
@@ -169,7 +186,7 @@ export async function getArticleBySlug(slug: string): Promise<{
 
   const { data: comments, error: commentsError } = await supabase
     .from("comments")
-    .select("id, news_id, author_name, body, created_at, status, moderated_at, moderated_by")
+    .select("id, news_id, author_name, body, created_at, status, moderated_at, moderated_by, is_anonymous, image_url")
     .eq("news_id", article.id)
     .order("created_at", { ascending: false });
 

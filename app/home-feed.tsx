@@ -7,7 +7,7 @@ import { signOut } from "@/app/actions/auth";
 import type { ArticleWithCount } from "@/lib/news";
 import { createClient } from "@/lib/supabase/client";
 
-const sections = ["Todo", "Consejo", "Frontera", "Cultura", "Foro"] as const;
+const sections = ["Portada", "Rumores", "Foro"] as const;
 
 type HomeFeedProps = {
   articles: ArticleWithCount[];
@@ -22,7 +22,7 @@ function formatDate(value: string) {
 }
 
 export function HomeFeed({ articles, configured, databaseError, user, registeredCount }: HomeFeedProps) {
-  const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("Todo");
+  const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("Portada");
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">(
     () => (typeof document !== "undefined" && document.documentElement.dataset.theme === "dark" ? "dark" : "light"),
@@ -80,7 +80,8 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
   const featuredArticle = articles.find((article) => article.featured) ?? articles[0];
   const remainingArticles = articles.filter((article) => article.id !== featuredArticle?.id);
   const filteredStories = remainingArticles.filter((story) => {
-    const matchesSection = activeSection === "Todo" || story.category === activeSection;
+    const matchesSection =
+      activeSection === "Portada" || story.category === activeSection;
     const searchText = `${story.title} ${story.summary} ${story.category}`.toLowerCase();
     return matchesSection && searchText.includes(query.trim().toLowerCase());
   });
@@ -139,7 +140,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
               onClick={() => setActiveSection(section)}
               type="button"
             >
-              {section === "Todo" ? "Portada" : section}
+              {section}
             </button>
           ))}
           <Link href="#archivo" className="nav-archive">Archivo <span aria-hidden="true">⌄</span></Link>
@@ -147,7 +148,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
       </nav>
 
       <div className="bulletin-bar">
-        <div className="wrap bulletin-inner"><span className="bulletin-label">En el reino</span><p>El Consejo convoca sesión extraordinaria · La ruta del norte reabre al amanecer · Fiesta de las Linternas: programa completo</p><span className="bulletin-arrow" aria-hidden="true">»</span></div>
+        <div className="wrap bulletin-inner"><span className="bulletin-label">En el reino</span><p>Edición actualizada · Conversaciones abiertas · Los rumores se publican de forma anónima</p><span className="bulletin-arrow" aria-hidden="true">»</span></div>
       </div>
 
       <main id="portada" className="wrap page-content">
@@ -185,7 +186,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
                 <label className="search-box"><span aria-hidden="true">⌕</span><input aria-label="Buscar noticias" onChange={(event) => setQuery(event.target.value)} placeholder="Buscar en el periódico" value={query} /><kbd>/</kbd></label>
               </div>
               <div className="filter-row" role="group" aria-label="Filtrar noticias por sección">
-                {sections.map((section) => <button className={activeSection === section ? "filter-chip selected" : "filter-chip"} key={section} onClick={() => setActiveSection(section)} type="button">{section === "Todo" ? "Todas" : section}</button>)}
+                {sections.map((section) => <button className={activeSection === section ? "filter-chip selected" : "filter-chip"} key={section} onClick={() => setActiveSection(section)} type="button">{section === "Portada" ? "Todas" : section}</button>)}
               </div>
               <div className="story-list" aria-live="polite">
                 {filteredStories.length > 0 ? filteredStories.map((story, index) => (

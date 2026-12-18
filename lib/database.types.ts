@@ -1,4 +1,4 @@
-export type NewsCategory = "Consejo" | "Frontera" | "Cultura" | "Foro";
+export type NewsCategory = "Portada" | "Rumores" | "Foro";
 
 export type Article = {
   id: string;
@@ -25,9 +25,11 @@ export type ArticleComment = {
   status: "visible" | "hidden" | "deleted";
   moderated_at: string | null;
   moderated_by: string | null;
+  is_anonymous: boolean;
+  image_url: string | null;
 };
 
-type CommentRow = ArticleComment & { user_id: string };
+type CommentRow = ArticleComment & { user_id: string | null };
 
 type Table<Row, Insert, Update> = {
   Row: Row;
@@ -50,12 +52,14 @@ export type Database = {
       >;
       comments: Table<
         CommentRow,
-        Omit<CommentRow, "id" | "created_at" | "status" | "moderated_at" | "moderated_by"> & {
+        Omit<CommentRow, "id" | "created_at" | "status" | "moderated_at" | "moderated_by" | "is_anonymous"> & {
           id?: string;
           created_at?: string;
           status?: "visible" | "hidden" | "deleted";
           moderated_at?: string | null;
           moderated_by?: string | null;
+          is_anonymous?: boolean;
+          image_url?: string | null;
         },
         Partial<Pick<CommentRow, "status" | "moderated_at" | "moderated_by">>
       >;

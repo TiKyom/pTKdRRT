@@ -1842,6 +1842,28 @@ input:focus-visible {
   min-height: 96px;
 }
 
+.rumor-image-input {
+  display: grid !important;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.rumor-image-input small {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 400;
+}
+
+.rumor-image-input input {
+  min-height: 36px;
+  margin-top: 0;
+  padding: 7px;
+  border: 1px solid #cfd9d2;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 10px;
+}
+
 .comment-form-foot {
   display: flex;
   align-items: center;
@@ -1947,6 +1969,19 @@ input:focus-visible {
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.comment-image {
+  width: min(100%, 520px);
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+  background: var(--paper);
+}
+
+.comment-image img {
+  object-fit: cover;
 }
 
 .moderated-comment {

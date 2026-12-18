@@ -131,7 +131,7 @@ export function ArticleEditorForm({ article }: { article?: Article }) {
       </div>
       {uploadError && <p className="upload-error" role="alert">{uploadError}</p>}
 
-      <div className="admin-form-row"><label>Sección<select defaultValue={article?.category ?? "Consejo"} name="category"><option>Consejo</option><option>Frontera</option><option>Cultura</option><option>Foro</option></select></label><label>Firma<input defaultValue={article?.author ?? "La redacción"} maxLength={100} minLength={2} name="author" required /></label></div>
+      <div className="admin-form-row"><label>Sección<select defaultValue={article?.category ?? "Portada"} name="category"><option>Portada</option><option>Rumores</option><option>Foro</option></select></label><label>Firma<input defaultValue={article?.author ?? "La redacción"} maxLength={100} minLength={2} name="author" required /></label></div>
       <label className="checkbox-label"><input defaultChecked={article?.featured ?? false} name="featured" type="checkbox" /> Mostrar como noticia principal</label>
       <button className="auth-submit" type="submit">{article ? "Guardar cambios →" : "Publicar noticia →"}</button>
     </form>

@@ -49,6 +49,7 @@ async function ArticleContent({
   if (!result.article && !result.databaseError) notFound();
   const article = result.article;
   const isAdmin = Boolean(user?.app_metadata.role === "admin");
+  const isRumor = article?.category === "Rumores";
   const visibleCommentCount = article
     ? result.comments.filter((comment) => !comment.status || comment.status === "visible").length
     : 0;
@@ -83,13 +84,16 @@ async function ArticleContent({
           {query.error === "comentario" && <div className="form-error" role="alert">No se pudo publicar. Revisa que el comentario tenga entre 1 y 2.000 caracteres.</div>}
           {query.error === "configuracion" && <div className="form-error" role="alert">La conexión con la base de datos no está disponible.</div>}
           {query.error === "moderacion" && <div className="form-error" role="alert">No se pudo actualizar la moderación del comentario.</div>}
-          {result.configured && user ? (
+          {result.configured && (user || isRumor) ? (
             <form action={postComment} className="comment-form">
               <input name="news_id" type="hidden" value={article.id} />
               <input name="slug" type="hidden" value={article.slug} />
               <label htmlFor="comment-body">Tu comentario</label>
               <textarea id="comment-body" maxLength={2000} name="body" placeholder="Aporta una idea, una pregunta o una memoria…" required rows={4} />
-              <div className="comment-form-foot"><small>Como {typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : user.email}</small><button className="comment-submit" type="submit">Publicar comentario →</button></div>
+              {isRumor && (
+                <label className="rumor-image-input" htmlFor="rumor-image">Añadir imagen <small>Máximo 8 MB · JPG, PNG, WebP, GIF o AVIF</small><input accept="image/jpeg,image/png,image/webp,image/gif,image/avif" id="rumor-image" name="image" type="file" /></label>
+              )}
+              <div className="comment-form-foot"><small>{isRumor ? "Se publicará como Anónimo" : `Como ${typeof user?.user_metadata.display_name === "string" ? user.user_metadata.display_name : user?.email}`}</small><button className="comment-submit" type="submit">Publicar comentario →</button></div>
             </form>
           ) : (
             <div className="comments-readonly"><p>{result.configured ? "Inicia sesión con una cuenta de lector para participar." : "Los comentarios se activarán al conectar Supabase."}</p>{result.configured && <Link href={`/login?next=${encodeURIComponent(`/noticias/${article.slug}#comentarios`)}`}>Iniciar sesión o registrarse →</Link>}</div>
@@ -105,6 +109,11 @@ async function ArticleContent({
                       <>
                         <div className="comment-meta"><b>{comment.author_name}</b><time dateTime={comment.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(comment.created_at))}</time></div>
                         <p>{comment.body}</p>
+                        {comment.image_url && (
+                          <div className="comment-image">
+                            <Image alt="Imagen adjunta al comentario" fill sizes="(max-width: 760px) 100vw, 660px" src={comment.image_url} />
+                          </div>
+                        )}
                       </>
                     ) : (
                       <p className="moderated-comment">Este comentario ha sido borrado por un moderador</p>
