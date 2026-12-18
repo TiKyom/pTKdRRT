@@ -1,0 +1,67 @@
+export type NewsCategory = "Consejo" | "Frontera" | "Cultura" | "Foro";
+
+export type Article = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  content: string;
+  category: NewsCategory;
+  author: string;
+  featured: boolean;
+  image_url: string | null;
+  image_width: number | null;
+  image_height: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ArticleComment = {
+  id: string;
+  news_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+};
+
+type CommentRow = ArticleComment & { user_id: string };
+
+type Table<Row, Insert, Update> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Update;
+  Relationships: [];
+};
+
+export type Database = {
+  public: {
+    Tables: {
+      news: Table<
+        Article,
+        Omit<Article, "id" | "created_at" | "updated_at"> & {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+        },
+        Partial<Omit<Article, "id" | "created_at" | "updated_at">>
+      >;
+      comments: Table<
+        CommentRow,
+        Omit<CommentRow, "id" | "created_at"> & {
+          id?: string;
+          created_at?: string;
+        },
+        never
+      >;
+    };
+    Views: {
+      news_comment_counts: {
+        Row: { news_id: string; comment_count: number | null };
+        Relationships: [];
+      };
+    };
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+};

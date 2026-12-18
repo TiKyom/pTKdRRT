@@ -1,0 +1,59 @@
+# Periódico TK
+
+Portal de noticias y comunidad para el Reino Real de Tluexia. Está construido con Next.js App Router y Supabase Auth/Postgres, y se puede desplegar en Vercel.
+
+## Ejecutar localmente
+
+Requiere Node.js y npm. Crea un proyecto en Supabase y configura las variables antes de iniciar la app:
+
+1. Copia `.env.example` a `.env.local`.
+2. En Supabase, aplica en orden `supabase/migrations/202612180001_initial_schema.sql` y `supabase/migrations/202612180002_news_images.sql` desde el SQL Editor. La segunda crea las columnas de fotos, el bucket y las políticas de almacenamiento.
+3. Sustituye `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` por los valores de la sección API del proyecto Supabase.
+4. Ejecuta:
+
+```bash
+npm install
+npm run dev
+```
+
+Abre `http://localhost:3000`. Si no hay variables configuradas, la portada usa datos de vista previa y el acceso queda desactivado; esos datos no se guardan.
+
+## Cuentas y roles
+
+En `/login`, cualquier visitante puede registrar una cuenta común o iniciar sesión. Las cuentas comunes pueden leer noticias y comentarios, y publicar comentarios con su propia sesión. No pueden crear, modificar ni borrar noticias.
+
+Para asignar el primer administrador:
+
+1. Registra la cuenta desde `/login` y confirma el correo si Supabase lo solicita.
+2. Ejecuta en el SQL Editor de Supabase, cambiando el correo por el de esa cuenta:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'admin@ejemplo.com';
+```
+
+3. Cierra sesión y vuelve a entrar para renovar el token con el rol actualizado.
+
+El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y el rol en servidor; Postgres aplica además RLS. El rol está en `app_metadata`, que los usuarios no pueden cambiar desde su propio perfil. La app solo usa la clave pública de Supabase; no configures una `service_role` key en el navegador ni en variables `NEXT_PUBLIC_*`.
+
+## Datos y permisos
+
+- Noticias: lectura pública; crear, editar y eliminar solo para `admin`.
+- Comentarios: lectura pública; insertar requiere sesión y el UUID del autor debe coincidir con `auth.uid()`.
+- Imágenes: lectura pública desde el bucket `news-images`; solo administradores pueden subir, reemplazar o borrar archivos.
+- Los comentarios se muestran en `/noticias/[slug]` y tienen límite de 2.000 caracteres.
+- El formulario de administración permite subir una portada o insertar fotos en el texto donde esté el cursor. Los bloques internos se guardan como `![texto alternativo|1200x800](URL)` y se pueden mover, editar o quitar desde el campo de noticia.
+- Los archivos aceptados son JPG, PNG, WebP, GIF y AVIF hasta 8 MB. Los marcos conservan la proporción real de cada imagen.
+- La migración carga noticias de demostración en la base. El contenido inicial puede editarse o eliminarse desde el panel.
+
+## Despliegue en Vercel
+
+Importa el repositorio en Vercel. Añade `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` a las variables de entorno de Development, Preview y Production. En la configuración de Auth de Supabase, establece el dominio desplegado como Site URL y permite las URLs locales y de Preview que se usarán para confirmar cuentas. Después vuelve a desplegar.
+
+## Comprobaciones
+
+```bash
+npm run lint
+npm run build
+```
