@@ -61,11 +61,18 @@ export async function updateProfileImage(formData: FormData) {
   const supabase = await createClient();
   if (!supabase) redirect("/perfil?error=configuracion");
 
-  const bitmap = await createImageBitmap(image);
-  const width = bitmap.width;
-  const height = bitmap.height;
-  bitmap.close();
-  if (width > 12000 || height > 12000) redirect("/perfil?error=foto");
+  const width = Number(formData.get("image_width") ?? 0);
+  const height = Number(formData.get("image_height") ?? 0);
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 1 ||
+    height < 1 ||
+    width > 12000 ||
+    height > 12000
+  ) {
+    redirect("/perfil?error=foto");
+  }
 
   const extension = image.type.split("/")[1].replace("jpeg", "jpg");
   const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
