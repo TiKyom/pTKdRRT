@@ -65,12 +65,32 @@ export function ArticleEditorForm({ article }: { article?: Article }) {
   });
   const [isUploadingCover, setIsUploadingCover] = useState(false);
   const [isUploadingInline, setIsUploadingInline] = useState(false);
+  const [isUploadingAuthor, setIsUploadingAuthor] = useState(false);
+  const [authorImage, setAuthorImage] = useState<UploadedImage | null>(
+    article?.author_image_url && article.author_image_width && article.author_image_height
+      ? {
+          url: article.author_image_url,
+          width: article.author_image_width,
+          height: article.author_image_height,
+        }
+      : null,
+  );
+  const [authorImageUrl, setAuthorImageUrl] = useState(article?.author_image_url ?? "");
+  const [authorImageDimensions, setAuthorImageDimensions] = useState({
+    width: article?.author_image_width ?? 0,
+    height: article?.author_image_height ?? 0,
+  });
   const [uploadError, setUploadError] = useState("");
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const action = article ? updateArticle : createArticle;
 
-  async function handleUpload(file: File, kind: "cover" | "inline") {
-    const setUploading = kind === "cover" ? setIsUploadingCover : setIsUploadingInline;
+  async function handleUpload(file: File, kind: "cover" | "inline" | "author") {
+    const setUploading =
+      kind === "cover"
+        ? setIsUploadingCover
+        : kind === "author"
+          ? setIsUploadingAuthor
+          : setIsUploadingInline;
     setUploading(true);
     setUploadError("");
     try {
@@ -79,6 +99,10 @@ export function ArticleEditorForm({ article }: { article?: Article }) {
         setCover(image);
         setCoverUrl(image.url);
         setCoverDimensions({ width: image.width, height: image.height });
+      } else if (kind === "author") {
+        setAuthorImage(image);
+        setAuthorImageUrl(image.url);
+        setAuthorImageDimensions({ width: image.width, height: image.height });
       } else {
         const alt = file.name.replace(/\.[^.]+$/, "").replace(/[\]\\\n]/g, " ").trim() || "Fotografía";
         const block = `![${alt}|${image.width}x${image.height}](${image.url})`;
@@ -110,6 +134,47 @@ export function ArticleEditorForm({ article }: { article?: Article }) {
       <label>Titular<input defaultValue={article?.title ?? ""} maxLength={180} minLength={5} name="title" required /></label>
       <label>Slug <small>{article ? "Puedes cambiar el enlace" : "Opcional; se genera desde el titular"}</small><input defaultValue={article?.slug ?? ""} maxLength={180} name="slug" placeholder="titular-de-la-noticia" /></label>
       <label>Resumen<textarea defaultValue={article?.summary ?? ""} maxLength={400} minLength={10} name="summary" required rows={3} /></label>
+
+      <fieldset className="image-editor-fieldset">
+        <legend>Foto del autor</legend>
+        <input name="author_image_url" type="hidden" value={authorImageUrl} />
+        <input name="author_image_width" type="hidden" value={authorImageDimensions.width || ""} />
+        <input name="author_image_height" type="hidden" value={authorImageDimensions.height || ""} />
+        {authorImage && (
+          <div className="author-image-preview">
+            <Image alt="Foto del autor" fill sizes="80px" src={authorImage.url} />
+          </div>
+        )}
+        <div className="image-editor-actions">
+          <label className="image-upload-button">
+            {isUploadingAuthor ? "Subiendo…" : authorImageUrl ? "Cambiar foto" : "Subir foto del autor"}
+            <input
+              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              disabled={isUploadingAuthor}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void handleUpload(file, "author");
+                event.currentTarget.value = "";
+              }}
+              type="file"
+            />
+          </label>
+          {authorImageUrl && (
+            <button
+              className="image-remove-button"
+              onClick={() => {
+                setAuthorImage(null);
+                setAuthorImageUrl("");
+                setAuthorImageDimensions({ width: 0, height: 0 });
+              }}
+              type="button"
+            >
+              Quitar foto
+            </button>
+          )}
+          {authorImage && <span className="image-dimensions">{authorImage.width} × {authorImage.height} px</span>}
+        </div>
+      </fieldset>
 
       <fieldset className="image-editor-fieldset">
         <legend>Portada de la noticia</legend>

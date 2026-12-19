@@ -62,7 +62,7 @@ async function ArticleContent({
           <div className="article-overline"><span>{article.category}</span><span>{new Intl.DateTimeFormat("es", { dateStyle: "long" }).format(new Date(article.created_at))}</span></div>
           <h1>{article.title}</h1>
           <p className="article-deck">{article.summary}</p>
-          <div className="article-author"><span className="byline-avatar">{article.author.slice(0, 2).toUpperCase()}</span><span><b>{article.author}</b><small>Redacción del Reino Real de Tluexia</small></span></div>
+          <div className="article-author"><span className="byline-avatar">{article.author_image_url ? <Image alt={article.author} fill sizes="31px" src={article.author_image_url} /> : article.author.slice(0, 2).toUpperCase()}</span><span><b>{article.author}</b><small>Redacción del Reino Real de Tluexia</small></span></div>
           {article.updated_at !== article.created_at && (
             <p className="article-edited">
               Editado el día {new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(article.updated_at))}

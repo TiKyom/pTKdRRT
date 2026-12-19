@@ -558,12 +558,32 @@ input:focus-visible {
 .byline-avatar {
   width: 31px;
   height: 31px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--mint);
   color: var(--forest);
   font-size: 9px;
   font-weight: 700;
+}
+
+.byline-avatar img {
+  object-fit: cover;
+}
+
+.author-image-preview {
+  width: 80px;
+  height: 80px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--mint);
+}
+
+.author-image-preview img {
+  object-fit: cover;
 }
 
 .story-byline > span:nth-child(2) b,

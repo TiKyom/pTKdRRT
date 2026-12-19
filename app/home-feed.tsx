@@ -172,7 +172,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
                   <div className="story-eyebrow"><span className="section-tag">{featuredArticle.category.toUpperCase()}</span><span>Edición {formatDate(featuredArticle.created_at)}</span></div>
                   <h1 id="lead-title"><Link href={`/noticias/${featuredArticle.slug}`}>{featuredArticle.title}</Link></h1>
                   <p className="lead-summary">{featuredArticle.summary}</p>
-                  <div className="story-byline"><span className="byline-avatar">{featuredArticle.author.slice(0, 2).toUpperCase()}</span><span><b>{featuredArticle.author}</b><small>Redacción del reino · {formatDate(featuredArticle.created_at)}</small></span><Link href={`/noticias/${featuredArticle.slug}#comentarios`} className="comment-link">{featuredArticle.comment_count} respuestas <span aria-hidden="true">↗</span></Link></div>
+                  <div className="story-byline"><span className="byline-avatar">{featuredArticle.author_image_url ? <Image alt={featuredArticle.author} fill sizes="31px" src={featuredArticle.author_image_url} /> : featuredArticle.author.slice(0, 2).toUpperCase()}</span><span><b>{featuredArticle.author}</b><small>Redacción del reino · {formatDate(featuredArticle.created_at)}</small></span><Link href={`/noticias/${featuredArticle.slug}#comentarios`} className="comment-link">{featuredArticle.comment_count} respuestas <span aria-hidden="true">↗</span></Link></div>
                   {featuredArticle.updated_at !== featuredArticle.created_at && (
                     <p className="lead-edited">Editado el día {new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(featuredArticle.updated_at))}</p>
                   )}

@@ -26,6 +26,9 @@ function readNews(formData: FormData) {
   const imageUrl = String(formData.get("image_url") ?? "").trim();
   const imageWidthValue = Number(formData.get("image_width") ?? 0);
   const imageHeightValue = Number(formData.get("image_height") ?? 0);
+  const authorImageUrl = String(formData.get("author_image_url") ?? "").trim();
+  const authorImageWidthValue = Number(formData.get("author_image_width") ?? 0);
+  const authorImageHeightValue = Number(formData.get("author_image_height") ?? 0);
   const storagePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "")}/storage/v1/object/public/news-images/`;
 
   if (
@@ -35,7 +38,10 @@ function readNews(formData: FormData) {
     author.length < 2 || author.length > 100 ||
     !categories.includes(category as NewsCategory) ||
     (imageUrl && (!storagePrefix || !imageUrl.startsWith(storagePrefix))) ||
-    (imageUrl && (!Number.isInteger(imageWidthValue) || !Number.isInteger(imageHeightValue) || imageWidthValue < 1 || imageHeightValue < 1 || imageWidthValue > 12000 || imageHeightValue > 12000))
+    (imageUrl && (!Number.isInteger(imageWidthValue) || !Number.isInteger(imageHeightValue) || imageWidthValue < 1 || imageHeightValue < 1 || imageWidthValue > 12000 || imageHeightValue > 12000)) ||
+    (authorImageUrl && (!storagePrefix || !authorImageUrl.startsWith(storagePrefix)))
+    ||
+    (authorImageUrl && (!Number.isInteger(authorImageWidthValue) || !Number.isInteger(authorImageHeightValue) || authorImageWidthValue < 1 || authorImageHeightValue < 1 || authorImageWidthValue > 12000 || authorImageHeightValue > 12000))
   ) {
     return null;
   }
@@ -51,6 +57,9 @@ function readNews(formData: FormData) {
     image_url: imageUrl || null,
     image_width: imageUrl ? imageWidthValue : null,
     image_height: imageUrl ? imageHeightValue : null,
+    author_image_url: authorImageUrl || null,
+    author_image_width: authorImageUrl ? authorImageWidthValue : null,
+    author_image_height: authorImageUrl ? authorImageHeightValue : null,
   };
 }
 
