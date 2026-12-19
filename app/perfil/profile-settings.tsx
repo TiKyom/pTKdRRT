@@ -8,6 +8,7 @@ import type { ReaderProfile } from "@/lib/database.types";
 export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
   const [imageError, setImageError] = useState("");
   const [cropOpen, setCropOpen] = useState(false);
+  const [cropMode, setCropMode] = useState<"avatar" | "banner">("avatar");
   const [sourceUrl, setSourceUrl] = useState("");
   const [sourceName, setSourceName] = useState("foto-perfil");
   const [sourceSize, setSourceSize] = useState({ width: 0, height: 0 });
@@ -16,21 +17,24 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
   const [dragStart, setDragStart] = useState<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const [isApplying, setIsApplying] = useState(false);
   const [stageSize, setStageSize] = useState(360);
-  const [bannerDimensions, setBannerDimensions] = useState({ width: 0, height: 0 });
+  const [stageHeight, setStageHeight] = useState(360);
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bannerFormRef = useRef<HTMLFormElement>(null);
+  const bannerFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!cropOpen || !stageRef.current) return;
     const observer = new ResizeObserver(([entry]) => {
       setStageSize(entry.contentRect.width);
+      setStageHeight(entry.contentRect.height);
     });
     observer.observe(stageRef.current);
     return () => observer.disconnect();
   }, [cropOpen]);
   const stageRef = useRef<HTMLDivElement>(null);
 
-  async function openCropper(file: File | undefined) {
+  async function openCropper(file: File | undefined, mode: "avatar" | "banner" = "avatar") {
     setImageError("");
     if (!file) return;
 
@@ -44,6 +48,7 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
       setSourceSize({ width: bitmap.width, height: bitmap.height });
       setSourceName(file.name.replace(/\.[^.]+$/, "") || "foto-perfil");
       setSourceUrl(URL.createObjectURL(file));
+      setCropMode(mode);
       setZoom(1);
       setPan({ x: 0, y: 0 });
       setCropOpen(true);
@@ -62,30 +67,20 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
   }
 
   async function readBannerDimensions(file: File | undefined) {
-    setBannerDimensions({ width: 0, height: 0 });
-    if (!file) return;
-    try {
-      const bitmap = await createImageBitmap(file);
-      if (bitmap.width > 12000 || bitmap.height > 12000) {
-        setImageError("El banner no puede superar 12.000 px por lado.");
-      } else {
-        setBannerDimensions({ width: bitmap.width, height: bitmap.height });
-      }
-      bitmap.close();
-    } catch {
-      setImageError("No se pudo leer el banner.");
-    }
+    await openCropper(file, "banner");
   }
 
   function clampPan(nextX: number, nextY: number, nextZoom = zoom) {
+    const cropWidth = cropMode === "banner" ? stageSize : stageSize;
+    const cropHeight = cropMode === "banner" ? stageHeight : stageSize;
     const baseScale = Math.max(
-      stageSize / sourceSize.width,
-      stageSize / sourceSize.height,
+      cropWidth / sourceSize.width,
+      cropHeight / sourceSize.height,
     );
     const scaledWidth = sourceSize.width * baseScale * nextZoom;
     const scaledHeight = sourceSize.height * baseScale * nextZoom;
-    const maxX = Math.max(0, (scaledWidth - stageSize) / 2);
-    const maxY = Math.max(0, (scaledHeight - stageSize) / 2);
+    const maxX = Math.max(0, (scaledWidth - cropWidth) / 2);
+    const maxY = Math.max(0, (scaledHeight - cropHeight) / 2);
     return {
       x: Math.max(-maxX, Math.min(maxX, nextX)),
       y: Math.max(-maxY, Math.min(maxY, nextY)),
@@ -118,24 +113,25 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
       image.src = sourceUrl;
       await image.decode();
 
-      const cropSize = stageSize;
+      const cropWidth = cropMode === "banner" ? stageSize : stageSize;
+      const cropHeight = cropMode === "banner" ? stageHeight : stageSize;
       const baseScale = Math.max(
-        cropSize / image.naturalWidth,
-        cropSize / image.naturalHeight,
+        cropWidth / image.naturalWidth,
+        cropHeight / image.naturalHeight,
       );
       const renderedScale = baseScale * zoom;
       const renderedWidth = image.naturalWidth * renderedScale;
       const renderedHeight = image.naturalHeight * renderedScale;
-      const left = (cropSize - renderedWidth) / 2 + pan.x;
-      const top = (cropSize - renderedHeight) / 2 + pan.y;
+      const left = (cropWidth - renderedWidth) / 2 + pan.x;
+      const top = (cropHeight - renderedHeight) / 2 + pan.y;
       const sourceLeft = -left / renderedScale;
       const sourceTop = -top / renderedScale;
-      const sourceWidth = cropSize / renderedScale;
-      const sourceHeight = cropSize / renderedScale;
+      const sourceWidth = cropWidth / renderedScale;
+      const sourceHeight = cropHeight / renderedScale;
 
       const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 800;
+      canvas.width = cropMode === "banner" ? 1500 : 800;
+      canvas.height = cropMode === "banner" ? 500 : 800;
       const context = canvas.getContext("2d");
       if (!context) throw new Error("No se pudo preparar la imagen.");
       context.drawImage(
@@ -146,8 +142,8 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
         sourceHeight,
         0,
         0,
-        800,
-        800,
+        canvas.width,
+        canvas.height,
       );
 
       const blob = await new Promise<Blob>((resolve, reject) => {
@@ -157,16 +153,23 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
           0.92,
         );
       });
-      const croppedFile = new File([blob], `${sourceName}-perfil.jpg`, {
+      const croppedFile = new File([blob], `${sourceName}-${cropMode}.jpg`, {
         type: "image/jpeg",
       });
       const transfer = new DataTransfer();
       transfer.items.add(croppedFile);
-      if (fileInputRef.current) fileInputRef.current.files = transfer.files;
+      if (cropMode === "avatar") {
+        if (fileInputRef.current) fileInputRef.current.files = transfer.files;
+      } else if (bannerFileInputRef.current) {
+        bannerFileInputRef.current.files = transfer.files;
+      }
 
       setIsApplying(false);
       closeCropper();
-      requestAnimationFrame(() => formRef.current?.requestSubmit());
+      requestAnimationFrame(() => {
+        if (cropMode === "avatar") formRef.current?.requestSubmit();
+        else bannerFormRef.current?.requestSubmit();
+      });
     } catch {
       setIsApplying(false);
       setImageError("No se pudo preparar la foto.");
@@ -199,9 +202,9 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
         {imageError && <p className="profile-notice error" role="alert">{imageError}</p>}
       </form>
 
-      <form action={updateProfileBanner} className="profile-banner-editor">
-        <input name="banner_width" type="hidden" value={bannerDimensions.width || ""} />
-        <input name="banner_height" type="hidden" value={bannerDimensions.height || ""} />
+      <form ref={bannerFormRef} action={updateProfileBanner} className="profile-banner-editor">
+        <input name="banner_width" type="hidden" value="1500" />
+        <input name="banner_height" type="hidden" value="500" />
         {profile.banner_url && (
           <div className="profile-banner-preview">
             <Image alt="Vista previa del banner" fill sizes="260px" src={profile.banner_url} />
@@ -210,6 +213,7 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
         <label className="profile-upload-button">
           Cambiar banner
           <input
+            ref={bannerFileInputRef}
             accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
             name="image"
             onChange={(event) => void readBannerDimensions(event.currentTarget.files?.[0])}
@@ -228,16 +232,16 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
         <button type="submit">Guardar cambios</button>
       </form>
       {cropOpen && (
-        <div className="profile-crop-backdrop" role="dialog" aria-modal="true" aria-label="Editar foto de perfil">
+        <div className="profile-crop-backdrop" role="dialog" aria-modal="true" aria-label={cropMode === "banner" ? "Editar banner" : "Editar foto de perfil"}>
           <div className="profile-crop-dialog">
             <header className="profile-crop-header">
               <button className="profile-crop-back" type="button" onClick={closeCropper} aria-label="Cancelar">‹</button>
-              <h2>Editar foto de perfil</h2>
+              <h2>{cropMode === "banner" ? "Editar banner" : "Editar foto de perfil"}</h2>
             </header>
             <div className="profile-crop-body">
               <div
                 ref={stageRef}
-                className="profile-crop-stage"
+                className={cropMode === "banner" ? "profile-crop-stage banner" : "profile-crop-stage"}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
@@ -250,8 +254,14 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
                     draggable={false}
                     src={sourceUrl}
                     style={{
-                      width: sourceSize.width * Math.max(stageSize / sourceSize.width, stageSize / sourceSize.height) * zoom,
-                      height: sourceSize.height * Math.max(stageSize / sourceSize.width, stageSize / sourceSize.height) * zoom,
+                      width: sourceSize.width * Math.max(
+                        (cropMode === "banner" ? stageSize : stageSize) / sourceSize.width,
+                        (cropMode === "banner" ? stageHeight : stageSize) / sourceSize.height,
+                      ) * zoom,
+                      height: sourceSize.height * Math.max(
+                        (cropMode === "banner" ? stageSize : stageSize) / sourceSize.width,
+                        (cropMode === "banner" ? stageHeight : stageSize) / sourceSize.height,
+                      ) * zoom,
                       left: `calc(50% + ${pan.x}px)`,
                       top: `calc(50% + ${pan.y}px)`,
                     }}

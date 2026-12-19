@@ -3437,6 +3437,17 @@ input:focus-visible {
   cursor: grabbing;
 }
 
+.profile-crop-stage.banner {
+  width: min(440px, calc(100vw - 84px));
+  height: auto;
+  aspect-ratio: 3 / 1;
+  border-radius: 8px;
+}
+
+.profile-crop-stage.banner .profile-crop-mask {
+  border-radius: 8px;
+}
+
 .profile-crop-stage img {
   max-width: none;
   position: absolute;
@@ -3557,7 +3568,7 @@ input:focus-visible {
 .public-profile-card > .profile-avatar-large {
   position: absolute;
   left: 16px;
-  top: 150px;
+  top: 110px;
   z-index: 2;
   border: 4px solid var(--white);
 }
