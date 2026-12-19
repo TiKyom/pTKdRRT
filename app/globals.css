@@ -2620,11 +2620,11 @@ input:focus-visible {
 
 .rumor-card-body {
   margin: 0;
-  padding: 16px;
+  padding: 14px 16px 16px;
   color: var(--ink);
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 17px;
+  line-height: 1.4;
   white-space: normal;
   overflow-wrap: break-word;
   display: -webkit-box;
@@ -2632,7 +2632,7 @@ input:focus-visible {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  max-height: 3.1em;
+  height: 2.8em;
   text-overflow: ellipsis;
 }
 
