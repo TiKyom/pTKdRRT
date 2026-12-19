@@ -35,8 +35,7 @@ const demoRumors: Rumor[] = [
 
 function truncateRumorPreview(body: string) {
   const normalized = body.replace(/\s+/g, " ").trim();
-  if (normalized.length <= 72) return normalized;
-  return `${normalized.slice(0, 69).trimEnd()}...`;
+  return normalized.length > 110 ? normalized.slice(0, 110) : normalized;
 }
 
 export default function RumorsPage({
