@@ -53,6 +53,11 @@ async function RumorDetail({ params }: { params: Promise<{ id: string }> }) {
               {new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(rumor.created_at))}
             </time>
           </div>
+          <p className={rumor.status === "visible" ? "rumor-detail-body" : "rumor-detail-body moderated"}>
+            {rumor.status === "visible"
+              ? rumor.body
+              : "Esta confidencia fue ocultada por un moderador."}
+          </p>
           {rumor.image_url && rumor.image_width && rumor.image_height && (
             <figure
               className="rumor-detail-image"
@@ -67,11 +72,6 @@ async function RumorDetail({ params }: { params: Promise<{ id: string }> }) {
               />
             </figure>
           )}
-          <p className={rumor.status === "visible" ? "rumor-detail-body" : "rumor-detail-body moderated"}>
-            {rumor.status === "visible"
-              ? rumor.body
-              : "Esta confidencia fue ocultada por un moderador."}
-          </p>
           {isAdmin && (
             <div className="rumor-detail-moderation">
               {rumor.status === "visible" ? (
