@@ -136,6 +136,8 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
           {sections.map((section) =>
             section === "Rumores" ? (
               <Link className="nav-item" href="/rumores" key={section}>{section}</Link>
+            ) : section === "Foro" ? (
+              <Link className="nav-item" href="/foro" key={section}>{section}</Link>
             ) : (
               <button
                 className={activeSection === section ? "nav-item active" : "nav-item"}

@@ -12,6 +12,36 @@ export type Rumor = {
   created_at: string;
 };
 
+export type ForumPost = {
+  id: string;
+  user_id: string;
+  author_name: string;
+  body: string;
+  image_url: string | null;
+  image_width: number | null;
+  image_height: number | null;
+  status: "visible" | "hidden" | "deleted";
+  moderated_at: string | null;
+  moderated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ForumReply = {
+  id: string;
+  post_id: string;
+  user_id: string;
+  author_name: string;
+  body: string;
+  image_url: string | null;
+  image_width: number | null;
+  image_height: number | null;
+  status: "visible" | "hidden" | "deleted";
+  moderated_at: string | null;
+  moderated_by: string | null;
+  created_at: string;
+};
+
 export type Article = {
   id: string;
   slug: string;
@@ -95,6 +125,29 @@ export type Database = {
           image_height?: number | null;
         },
         Partial<Pick<Rumor, "status" | "moderated_at" | "moderated_by">>
+      >;
+      forum_posts: Table<
+        ForumPost,
+        Omit<ForumPost, "id" | "created_at" | "updated_at" | "status" | "moderated_at" | "moderated_by"> & {
+          id?: string;
+          status?: "visible" | "hidden" | "deleted";
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        },
+        Partial<Pick<ForumPost, "status" | "moderated_at" | "moderated_by">>
+      >;
+      forum_replies: Table<
+        ForumReply,
+        Omit<ForumReply, "id" | "created_at" | "status" | "moderated_at" | "moderated_by"> & {
+          id?: string;
+          status?: "visible" | "hidden" | "deleted";
+          moderated_at?: string | null;
+          moderated_by?: string | null;
+          created_at?: string;
+        },
+        Partial<Pick<ForumReply, "status" | "moderated_at" | "moderated_by">>
       >;
     };
     Views: {

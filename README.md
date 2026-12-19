@@ -10,6 +10,7 @@ Requiere Node.js y npm. Crea un proyecto en Supabase y configura las variables a
 2. En Supabase, aplica en orden `supabase/migrations/202612180001_initial_schema.sql` y `supabase/migrations/202612180002_news_images.sql` desde el SQL Editor. La segunda crea las columnas de fotos, el bucket y las políticas de almacenamiento.
    Aplica también `supabase/migrations/202612180003_comment_moderation_and_profiles.sql` para moderar comentarios y contabilizar cuentas registradas.
    Finalmente aplica `supabase/migrations/202612180004_rumor_section.sql` y `supabase/migrations/202612180005_rumor_cards.sql`.
+   Aplica `supabase/migrations/202612180008_forum.sql` para crear el foro independiente con publicaciones y respuestas.
 3. Sustituye `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` por los valores de la sección API del proyecto Supabase.
 4. Ejecuta:
 
@@ -52,6 +53,7 @@ El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y
 - Las tarjetas muestran un resumen limitado de cuatro líneas y añaden «...» antes de abrir el rumor completo.
 - En la vista detallada, el texto aparece primero y la imagen de portada debajo.
 - Solo los administradores pueden ocultar, eliminar o restaurar rumores.
+- El foro está separado en `/foro`; las cuentas registradas pueden publicar textos e imágenes y responder a publicaciones. Los visitantes pueden leer sin iniciar sesión.
 - Los administradores pueden esconder, eliminar o restaurar comentarios. Los comentarios moderados muestran el mensaje «Este comentario ha sido borrado por un moderador».
 - La portada muestra el número real de cuentas registradas y las personas presentes en la página mediante Supabase Realtime.
 - La cabecera usa la fecha actual del navegador. Las noticias muestran su fecha de creación y una marca de edición cuando cambió su `updated_at`.
