@@ -2380,6 +2380,28 @@ input:focus-visible {
   border-color: var(--line);
 }
 
+:root[data-theme="dark"] .article-detail,
+:root[data-theme="dark"] .article-detail h1,
+:root[data-theme="dark"] .article-detail .article-deck,
+:root[data-theme="dark"] .article-detail .article-author,
+:root[data-theme="dark"] .article-detail .article-body,
+:root[data-theme="dark"] .article-detail .article-body p,
+:root[data-theme="dark"] .article-detail .article-edited {
+  color: #f1f5f2;
+}
+
+:root[data-theme="dark"] .article-detail {
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] .article-detail .article-overline,
+:root[data-theme="dark"] .article-detail .article-overline span,
+:root[data-theme="dark"] .article-detail .article-author small,
+:root[data-theme="dark"] .article-detail .article-edited {
+  color: #b8c7c0;
+}
+
 .archive-page > .overline {
   margin-bottom: 5px;
 }
