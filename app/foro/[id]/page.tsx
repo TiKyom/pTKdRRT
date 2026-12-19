@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { moderateForumPost, moderateForumReply } from "@/app/actions/forum";
 import { ForumReplyComposer } from "@/app/foro/forum-composer";
+import { ForumActions } from "@/app/foro/forum-actions";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { ForumPost, ForumReply, ReaderProfile } from "@/lib/database.types";
@@ -42,6 +43,15 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
   const profiles = new Map(
     (profileData ?? []).map((profile) => [profile.user_id, profile as ReaderProfile]),
   );
+  const [{ count: replyCount }, { count: likeCount }, { count: repostCount }, { count: saveCount }, ownLike, ownRepost, ownSave] = await Promise.all([
+    supabase.from("forum_replies").select("id", { count: "exact", head: true }).eq("post_id", id).eq("status", "visible"),
+    supabase.from("forum_post_likes").select("post_id", { count: "exact", head: true }).eq("post_id", id),
+    supabase.from("forum_post_reposts").select("post_id", { count: "exact", head: true }).eq("post_id", id),
+    supabase.from("forum_post_saves").select("post_id", { count: "exact", head: true }).eq("post_id", id),
+    user ? supabase.from("forum_post_likes").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("forum_post_reposts").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    user ? supabase.from("forum_post_saves").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
 
   return (
     <main className="forum-thread-page">
@@ -79,6 +89,20 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
                 <form action={moderateForumPost}><input name="id" type="hidden" value={forumPost.id} /><input name="status" type="hidden" value="deleted" /><button type="submit">Eliminar</button></form>
               </div>
             )}
+            <ForumActions
+              postId={forumPost.id}
+              returnTo={`/foro/${forumPost.id}`}
+              counts={{
+                replies: replyCount ?? 0,
+                likes: likeCount ?? 0,
+                reposts: repostCount ?? 0,
+                saves: saveCount ?? 0,
+              }}
+              liked={Boolean(ownLike.data)}
+              reposted={Boolean(ownRepost.data)}
+              saved={Boolean(ownSave.data)}
+              signedIn={Boolean(user)}
+            />
           </div>
         </article>
 

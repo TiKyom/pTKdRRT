@@ -6,19 +6,31 @@ import { connection } from "next/server";
 import { toggleFollow } from "@/app/actions/profile";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import type { ReaderProfile } from "@/lib/database.types";
+import type { ReaderProfile, ForumPost, ForumReply } from "@/lib/database.types";
 
-export default function PublicProfilePage({ params }: { params: Promise<{ id: string }> }) {
+export default function PublicProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   return (
     <Suspense fallback={<main className="profile-page">Cargando perfil…</main>}>
-      <PublicProfile params={params} />
+      <PublicProfile params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
+async function PublicProfile({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
   await connection();
-  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
+  const [{ id }, query, user] = await Promise.all([params, searchParams, getCurrentUser()]);
   if (!isSupabaseConfigured()) notFound();
   const supabase = await createClient();
   if (!supabase) notFound();
@@ -41,6 +53,57 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
 
   const isFollowing = Boolean(followingRow.data);
   const isOwnProfile = user?.id === id;
+  const activeTab = ["respuestas", "reposts", "multimedia"].includes(query.tab ?? "")
+    ? query.tab!
+    : "posts";
+
+  let posts: ForumPost[] = [];
+  let replies: ForumReply[] = [];
+  let repostRows: { post_id: string }[] = [];
+
+  if (activeTab === "posts") {
+    const { data } = await supabase
+      .from("forum_posts")
+      .select("*")
+      .eq("user_id", id)
+      .eq("status", "visible")
+      .order("created_at", { ascending: false });
+    posts = (data ?? []) as ForumPost[];
+  } else if (activeTab === "respuestas") {
+    const { data } = await supabase
+      .from("forum_replies")
+      .select("*")
+      .eq("user_id", id)
+      .eq("status", "visible")
+      .order("created_at", { ascending: false });
+    replies = (data ?? []) as ForumReply[];
+  } else if (activeTab === "reposts") {
+    const { data } = await supabase
+      .from("forum_post_reposts")
+      .select("post_id")
+      .eq("user_id", id)
+      .order("created_at", { ascending: false });
+    repostRows = data ?? [];
+  } else {
+    const { data } = await supabase
+      .from("forum_posts")
+      .select("*")
+      .eq("user_id", id)
+      .eq("status", "visible")
+      .not("image_url", "is", null)
+      .order("created_at", { ascending: false });
+    posts = (data ?? []) as ForumPost[];
+  }
+
+  const repostPostIds = repostRows.map((row) => row.post_id);
+  if (activeTab === "reposts" && repostPostIds.length > 0) {
+    const { data } = await supabase
+      .from("forum_posts")
+      .select("*")
+      .in("id", repostPostIds)
+      .eq("status", "visible");
+    posts = (data ?? []) as ForumPost[];
+  }
 
   return (
     <main className="profile-page">
@@ -79,6 +142,34 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
           <p className="public-profile-handle">@{profile.handle ?? "lector"}</p>
           {profile.bio && <p className="public-profile-bio">{profile.bio}</p>}
           <p className="public-profile-counts"><b>{following ?? 0}</b> siguiendo · <b>{followers ?? 0}</b> seguidores</p>
+        </section>
+        <nav className="profile-content-tabs" aria-label="Contenido del perfil">
+          <Link className={activeTab === "posts" ? "active" : ""} href={`/perfil/${id}?tab=posts`}>Posts</Link>
+          <Link className={activeTab === "respuestas" ? "active" : ""} href={`/perfil/${id}?tab=respuestas`}>Respuestas</Link>
+          <Link className={activeTab === "reposts" ? "active" : ""} href={`/perfil/${id}?tab=reposts`}>Reposts</Link>
+          <Link className={activeTab === "multimedia" ? "active" : ""} href={`/perfil/${id}?tab=multimedia`}>Multimedia</Link>
+        </nav>
+        <section className="profile-content-list" aria-live="polite">
+          {activeTab === "respuestas" ? (
+            replies.length > 0 ? replies.map((reply) => (
+              <Link className="profile-content-row" href={`/foro/${reply.post_id}`} key={reply.id}>
+                <b>{profile.display_name ?? "Lector"} respondió</b>
+                <p>{reply.body}</p>
+              </Link>
+            )) : <p className="profile-empty">Todavía no respondió a ninguna publicación.</p>
+          ) : (
+            posts.length > 0 ? posts.map((post) => (
+              <Link className="profile-content-row" href={`/foro/${post.id}`} key={post.id}>
+                {activeTab === "reposts" && <b>{profile.display_name ?? "Lector"} repostó</b>}
+                <p>{post.body}</p>
+                {post.image_url && post.image_width && post.image_height && (
+                  <div className="forum-post-image" style={{ aspectRatio: `${post.image_width} / ${post.image_height}` }}>
+                    <Image alt="Imagen de la publicación" fill sizes="(max-width: 760px) 100vw, 620px" src={post.image_url} />
+                  </div>
+                )}
+              </Link>
+            )) : <p className="profile-empty">No hay publicaciones en esta sección.</p>
+          )}
         </section>
       </div>
     </main>

@@ -3175,6 +3175,55 @@ input:focus-visible {
   font-size: 9px;
 }
 
+.forum-engagement-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.forum-engagement-actions form {
+  margin: 0;
+}
+
+.forum-action {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.forum-action span {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.forum-action b {
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.forum-action.like.active {
+  color: #e85d75;
+}
+
+.forum-action.repost.active {
+  color: #55a7d8;
+}
+
+.forum-action.save.active {
+  color: #d6aa59;
+}
+
 .forum-post-actions > a {
   color: var(--muted);
 }
@@ -3600,6 +3649,67 @@ input:focus-visible {
   margin-top: 14px;
   color: var(--ink);
   line-height: 1.55;
+}
+
+.profile-content-tabs {
+  height: 54px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-content-tabs a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.profile-content-tabs a.active {
+  color: var(--ink);
+}
+
+.profile-content-tabs a.active::after {
+  content: "";
+  width: min(64px, 70%);
+  height: 3px;
+  position: absolute;
+  bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: #55a7d8;
+}
+
+.profile-content-list {
+  min-height: 180px;
+}
+
+.profile-content-row {
+  display: block;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.profile-content-row b {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.profile-content-row p {
+  margin: 7px 0 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.profile-empty {
+  margin: 30px 16px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 11px;
 }
 
 @media (max-width: 700px) {

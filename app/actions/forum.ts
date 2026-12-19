@@ -161,3 +161,75 @@ export async function moderateForumReply(formData: FormData) {
   revalidatePath("/foro");
   redirect(postId ? `/foro/${postId}` : "/foro");
 }
+
+function safeForumReturnPath(value: string) {
+  return value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")
+    ? value
+    : "/foro";
+}
+
+async function toggleForumRelation(
+  table: "forum_post_likes" | "forum_post_reposts" | "forum_post_saves",
+  postId: string,
+  userId: string,
+) {
+  const supabase = await createClient();
+  if (!supabase) return false;
+
+  const { data: existing } = await supabase
+    .from(table)
+    .select("post_id")
+    .eq("post_id", postId)
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  if (existing) {
+    const { error } = await supabase
+      .from(table)
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId);
+    return !error;
+  }
+
+  const { error } = await supabase
+    .from(table)
+    .insert({ post_id: postId, user_id: userId });
+  return !error;
+}
+
+export async function toggleForumLike(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?error=sesion&next=%2Fforo");
+  const postId = String(formData.get("post_id") ?? "");
+  const returnTo = safeForumReturnPath(String(formData.get("return_to") ?? "/foro"));
+  if (!postId) redirect(returnTo);
+  await toggleForumRelation("forum_post_likes", postId, user.id);
+  revalidatePath("/foro");
+  revalidatePath(returnTo);
+  redirect(returnTo);
+}
+
+export async function toggleForumRepost(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?error=sesion&next=%2Fforo");
+  const postId = String(formData.get("post_id") ?? "");
+  const returnTo = safeForumReturnPath(String(formData.get("return_to") ?? "/foro"));
+  if (!postId) redirect(returnTo);
+  await toggleForumRelation("forum_post_reposts", postId, user.id);
+  revalidatePath("/foro");
+  revalidatePath(returnTo);
+  redirect(returnTo);
+}
+
+export async function toggleForumSave(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?error=sesion&next=%2Fforo");
+  const postId = String(formData.get("post_id") ?? "");
+  const returnTo = safeForumReturnPath(String(formData.get("return_to") ?? "/foro"));
+  if (!postId) redirect(returnTo);
+  await toggleForumRelation("forum_post_saves", postId, user.id);
+  revalidatePath("/foro");
+  revalidatePath(returnTo);
+  redirect(returnTo);
+}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { moderateForumPost } from "@/app/actions/forum";
 import { ForumPostComposer } from "@/app/foro/forum-composer";
+import { ForumActions } from "@/app/foro/forum-actions";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import type { ForumPost, ReaderProfile } from "@/lib/database.types";
@@ -29,15 +30,35 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
   let configured = false;
   let databaseError = false;
   let profiles = new Map<string, ReaderProfile>();
+  const countsByPost = new Map<string, { replies: number; likes: number; reposts: number; saves: number }>();
+  const likedPostIds = new Set<string>();
+  const repostedPostIds = new Set<string>();
+  const savedPostIds = new Set<string>();
 
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     configured = Boolean(supabase);
     if (supabase) {
-      const [{ data: postData, error: postError }, { data: replyData, error: replyError }, { data: profileData }] = await Promise.all([
+      const [
+        { data: postData, error: postError },
+        { data: replyData, error: replyError },
+        { data: profileData },
+        { data: likeData },
+        { data: repostData },
+        { data: saveData },
+        { data: ownLikeData },
+        { data: ownRepostData },
+        { data: ownSaveData },
+      ] = await Promise.all([
         supabase.from("forum_posts").select("*").order("created_at", { ascending: false }),
         supabase.from("forum_replies").select("post_id").eq("status", "visible"),
         supabase.from("reader_profiles").select("*"),
+        supabase.from("forum_post_likes").select("post_id"),
+        supabase.from("forum_post_reposts").select("post_id"),
+        supabase.from("forum_post_saves").select("post_id"),
+        user ? supabase.from("forum_post_likes").select("post_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+        user ? supabase.from("forum_post_reposts").select("post_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
+        user ? supabase.from("forum_post_saves").select("post_id").eq("user_id", user.id) : Promise.resolve({ data: [] }),
       ]);
       if (postError || replyError) databaseError = true;
       posts = (postData ?? []) as ForumPost[];
@@ -55,6 +76,18 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
         const count = replyCounts.get(reply.post_id) ?? 0;
         replyCounts.set(reply.post_id, count + 1);
       }
+      const ensureCounts = (postId: string) => {
+        const existing = countsByPost.get(postId) ?? { replies: replyCounts.get(postId) ?? 0, likes: 0, reposts: 0, saves: 0 };
+        countsByPost.set(postId, existing);
+        return existing;
+      };
+      for (const post of posts) ensureCounts(post.id);
+      for (const like of likeData ?? []) ensureCounts(like.post_id).likes++;
+      for (const repost of repostData ?? []) ensureCounts(repost.post_id).reposts++;
+      for (const save of saveData ?? []) ensureCounts(save.post_id).saves++;
+      for (const like of ownLikeData ?? []) likedPostIds.add(like.post_id);
+      for (const repost of ownRepostData ?? []) repostedPostIds.add(repost.post_id);
+      for (const save of ownSaveData ?? []) savedPostIds.add(save.post_id);
     }
   }
 
@@ -118,7 +151,15 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
                   )}
                 </Link>
                 <div className="forum-post-actions">
-                  <Link href={`/foro/${post.id}`}>Responder · {replyCounts.get(post.id) ?? 0}</Link>
+                  <ForumActions
+                    postId={post.id}
+                    returnTo="/foro"
+                    counts={countsByPost.get(post.id) ?? { replies: replyCounts.get(post.id) ?? 0, likes: 0, reposts: 0, saves: 0 }}
+                    liked={likedPostIds.has(post.id)}
+                    reposted={repostedPostIds.has(post.id)}
+                    saved={savedPostIds.has(post.id)}
+                    signedIn={Boolean(user)}
+                  />
                   {isAdmin && (
                     <div className="forum-admin-actions">
                       {post.status === "visible" ? (
