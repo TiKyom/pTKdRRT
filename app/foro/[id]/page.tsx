@@ -7,7 +7,7 @@ import { moderateForumPost, moderateForumReply } from "@/app/actions/forum";
 import { ForumReplyComposer } from "@/app/foro/forum-composer";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import type { ForumPost, ForumReply } from "@/lib/database.types";
+import type { ForumPost, ForumReply, ReaderProfile } from "@/lib/database.types";
 
 export default function ForumPostPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -33,6 +33,15 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
 
   const replies = (replyData ?? []) as ForumReply[];
   const forumPost = post as ForumPost;
+  const profileIds = [forumPost.user_id, ...replies.map((reply) => reply.user_id)];
+  const uniqueProfileIds = [...new Set(profileIds)];
+  const { data: profileData } = await supabase
+    .from("reader_profiles")
+    .select("*")
+    .in("user_id", uniqueProfileIds);
+  const profiles = new Map(
+    (profileData ?? []).map((profile) => [profile.user_id, profile as ReaderProfile]),
+  );
 
   return (
     <main className="forum-thread-page">
@@ -42,10 +51,14 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
           <h1>Conversación</h1>
         </header>
         <article className="forum-post forum-thread-post">
-          <div className="forum-avatar" aria-hidden="true">{forumPost.author_name.slice(0, 2).toUpperCase()}</div>
+          <Link className="forum-avatar" href={`/perfil/${forumPost.user_id}`} aria-label={`Ver perfil de ${forumPost.author_name}`}>
+            {profiles.get(forumPost.user_id)?.avatar_url ? (
+              <Image alt="" fill sizes="42px" src={profiles.get(forumPost.user_id)!.avatar_url!} />
+            ) : forumPost.author_name.slice(0, 2).toUpperCase()}
+          </Link>
           <div className="forum-post-main">
             <div className="forum-post-meta">
-              <b>{forumPost.author_name}</b>
+              <Link href={`/perfil/${forumPost.user_id}`}><b>{forumPost.author_name}</b></Link>
               <time dateTime={forumPost.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(forumPost.created_at))}</time>
             </div>
             {forumPost.status === "visible" ? (
@@ -79,10 +92,14 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
         <section className="forum-reply-list" aria-label="Respuestas">
           {replies.map((reply) => (
             <article className="forum-reply" key={reply.id}>
-              <div className="forum-avatar small" aria-hidden="true">{reply.author_name.slice(0, 2).toUpperCase()}</div>
+              <Link className="forum-avatar small" href={`/perfil/${reply.user_id}`} aria-label={`Ver perfil de ${reply.author_name}`}>
+                {profiles.get(reply.user_id)?.avatar_url ? (
+                  <Image alt="" fill sizes="34px" src={profiles.get(reply.user_id)!.avatar_url!} />
+                ) : reply.author_name.slice(0, 2).toUpperCase()}
+              </Link>
               <div className="forum-post-main">
                 <div className="forum-post-meta">
-                  <b>{reply.author_name}</b>
+                  <Link href={`/perfil/${reply.user_id}`}><b>{reply.author_name}</b></Link>
                   <time dateTime={reply.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(reply.created_at))}</time>
                 </div>
                 {reply.status === "visible" ? (

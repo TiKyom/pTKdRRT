@@ -6,12 +6,12 @@ import { moderateForumPost } from "@/app/actions/forum";
 import { ForumPostComposer } from "@/app/foro/forum-composer";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import type { ForumPost } from "@/lib/database.types";
+import type { ForumPost, ReaderProfile } from "@/lib/database.types";
 
 export default function ForumPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; tab?: string }>;
 }) {
   return (
     <Suspense fallback={<main className="forum-feed-page">Cargando el foro…</main>}>
@@ -20,7 +20,7 @@ export default function ForumPage({
   );
 }
 
-async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: string; tab?: string }> }) {
   await connection();
   const [query, user] = await Promise.all([searchParams, getCurrentUser()]);
   const isAdmin = user?.app_metadata.role === "admin";
@@ -28,17 +28,28 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
   let replyCounts = new Map<string, number>();
   let configured = false;
   let databaseError = false;
+  let profiles = new Map<string, ReaderProfile>();
 
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     configured = Boolean(supabase);
     if (supabase) {
-      const [{ data: postData, error: postError }, { data: replyData, error: replyError }] = await Promise.all([
+      const [{ data: postData, error: postError }, { data: replyData, error: replyError }, { data: profileData }] = await Promise.all([
         supabase.from("forum_posts").select("*").order("created_at", { ascending: false }),
         supabase.from("forum_replies").select("post_id").eq("status", "visible"),
+        supabase.from("reader_profiles").select("*"),
       ]);
       if (postError || replyError) databaseError = true;
       posts = (postData ?? []) as ForumPost[];
+      profiles = new Map((profileData ?? []).map((profile) => [profile.user_id, profile as ReaderProfile]));
+      if (query.tab === "siguiendo" && user) {
+        const { data: follows } = await supabase
+          .from("user_follows")
+          .select("following_id")
+          .eq("follower_id", user.id);
+        const followingIds = new Set((follows ?? []).map((follow) => follow.following_id));
+        posts = posts.filter((post) => followingIds.has(post.user_id));
+      }
       replyCounts = new Map<string, number>();
       for (const reply of replyData ?? []) {
         const count = replyCounts.get(reply.post_id) ?? 0;
@@ -63,6 +74,10 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
           <h1>Foro</h1>
           {user ? <span>{typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : "Lector"}</span> : <Link href="/login?next=%2Fforo">Entrar</Link>}
         </header>
+        <nav className="forum-feed-tabs" aria-label="Orden del foro">
+          <Link className={query.tab !== "siguiendo" ? "active" : ""} href="/foro">Para ti</Link>
+          {user ? <Link className={query.tab === "siguiendo" ? "active" : ""} href="/foro?tab=siguiendo">Siguiendo</Link> : <Link href="/login?next=%2Fforo%3Ftab%3Dsiguiendo">Siguiendo</Link>}
+        </nav>
         {databaseError && <div className="forum-feed-notice error">No se pudo cargar el foro.</div>}
         {query.error && <div className="forum-feed-notice error" role="alert">{errors[query.error] ?? "No se pudo completar la solicitud."}</div>}
 
@@ -78,10 +93,14 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
         <section className="forum-post-list" aria-label="Publicaciones del foro">
           {posts.map((post) => (
             <article className="forum-post" key={post.id}>
-              <div className="forum-avatar" aria-hidden="true">{post.author_name.slice(0, 2).toUpperCase()}</div>
+              <Link className="forum-avatar" href={`/perfil/${post.user_id}`} aria-label={`Ver perfil de ${post.author_name}`}>
+                {profiles.get(post.user_id)?.avatar_url ? (
+                  <Image alt="" fill sizes="42px" src={profiles.get(post.user_id)!.avatar_url!} />
+                ) : post.author_name.slice(0, 2).toUpperCase()}
+              </Link>
               <div className="forum-post-main">
                 <div className="forum-post-meta">
-                  <b>{post.author_name}</b>
+                  <Link href={`/perfil/${post.user_id}`}><b>{post.author_name}</b></Link>
                   <time dateTime={post.created_at}>{new Intl.DateTimeFormat("es", { dateStyle: "medium", timeStyle: "short" }).format(new Date(post.created_at))}</time>
                 </div>
                 <Link href={`/foro/${post.id}`}>
@@ -119,6 +138,24 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
           {posts.length === 0 && !databaseError && <p className="forum-empty">Todavía no hay conversaciones en el foro.</p>}
         </section>
       </div>
+      {user && (
+        <div className="forum-profile-dock">
+          {profiles.get(user.id)?.avatar_url ? (
+            <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+              <Image alt="" fill sizes="34px" src={profiles.get(user.id)!.avatar_url!} />
+            </Link>
+          ) : (
+            <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+              {(typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : "Lector").slice(0, 2).toUpperCase()}
+            </Link>
+          )}
+          <Link href="/perfil" className="forum-profile-dock-name">
+            <b>{typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : "Lector"}</b>
+            <span>@{profiles.get(user.id)?.handle ?? "lector"}</span>
+          </Link>
+          <Link href="/perfil" className="forum-profile-settings" aria-label="Configuración">⚙</Link>
+        </div>
+      )}
     </main>
   );
 }

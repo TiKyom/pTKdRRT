@@ -11,6 +11,7 @@ Requiere Node.js y npm. Crea un proyecto en Supabase y configura las variables a
    Aplica también `supabase/migrations/202612180003_comment_moderation_and_profiles.sql` para moderar comentarios y contabilizar cuentas registradas.
    Finalmente aplica `supabase/migrations/202612180004_rumor_section.sql` y `supabase/migrations/202612180005_rumor_cards.sql`.
    Aplica `supabase/migrations/202612180008_forum.sql` para crear el foro independiente con publicaciones y respuestas.
+   Aplica `supabase/migrations/202612180009_profiles_and_follows.sql` para activar perfiles, fotos, cambios de contraseña y relaciones de seguimiento.
 3. Sustituye `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` en `.env.local` por los valores de la sección API del proyecto Supabase.
 4. Ejecuta:
 

@@ -42,6 +42,18 @@ export type ForumReply = {
   created_at: string;
 };
 
+export type ReaderProfile = {
+  user_id: string;
+  display_name: string | null;
+  handle: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+  avatar_width: number | null;
+  avatar_height: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Article = {
   id: string;
   slug: string;
@@ -109,9 +121,12 @@ export type Database = {
         Partial<Pick<CommentRow, "status" | "moderated_at" | "moderated_by">>
       >;
       reader_profiles: Table<
-        { user_id: string; display_name: string | null; created_at: string },
-        { user_id: string; display_name?: string | null; created_at?: string },
-        Partial<{ display_name: string | null }>
+        ReaderProfile,
+        Omit<ReaderProfile, "created_at" | "updated_at"> & {
+          created_at?: string;
+          updated_at?: string;
+        },
+        Partial<Omit<ReaderProfile, "user_id" | "created_at">>
       >;
       rumors: Table<
         Rumor,
@@ -148,6 +163,11 @@ export type Database = {
           created_at?: string;
         },
         Partial<Pick<ForumReply, "status" | "moderated_at" | "moderated_by">>
+      >;
+      user_follows: Table<
+        { follower_id: string; following_id: string; created_at: string },
+        { follower_id: string; following_id: string; created_at?: string },
+        never
       >;
     };
     Views: {
