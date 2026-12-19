@@ -2623,8 +2623,8 @@ input:focus-visible {
   padding: 14px 16px 16px;
   color: var(--ink);
   font-family: var(--font-editorial), Georgia, serif;
-  font-size: 17px;
-  line-height: 1.4;
+  font-size: 18px;
+  line-height: 1.55;
   white-space: normal;
   overflow-wrap: break-word;
   display: -webkit-box;
@@ -2632,7 +2632,7 @@ input:focus-visible {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  height: 2.8em;
+  height: calc(3.1em + 30px);
   text-overflow: ellipsis;
 }
 
