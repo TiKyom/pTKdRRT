@@ -1,4 +1,4 @@
-import type { Article, ArticleComment, Database } from "@/lib/database.types";
+import type { Article, ArticleComment, Database, ReaderProfile } from "@/lib/database.types";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export const demoArticles: Article[] = [
@@ -155,6 +155,7 @@ export async function getNewsFeed(): Promise<{
 export async function getArticleBySlug(slug: string): Promise<{
   article: Article | null;
   comments: ArticleComment[];
+  commentProfiles: Map<string, ReaderProfile>;
   configured: boolean;
   databaseError: boolean;
 }> {
@@ -162,6 +163,7 @@ export async function getArticleBySlug(slug: string): Promise<{
     return {
       article: demoArticles.find((item) => item.slug === slug) ?? null,
       comments: [],
+      commentProfiles: new Map(),
       configured: false,
       databaseError: false,
     };
@@ -169,7 +171,7 @@ export async function getArticleBySlug(slug: string): Promise<{
 
   const supabase = await createClient();
   if (!supabase) {
-    return { article: null, comments: [], configured: false, databaseError: false };
+    return { article: null, comments: [], commentProfiles: new Map(), configured: false, databaseError: false };
   }
 
   const { data: article, error } = await supabase
@@ -179,18 +181,36 @@ export async function getArticleBySlug(slug: string): Promise<{
     .maybeSingle();
 
   if (error || !article) {
-    return { article: null, comments: [], configured: true, databaseError: Boolean(error) };
+    return { article: null, comments: [], commentProfiles: new Map(), configured: true, databaseError: Boolean(error) };
   }
 
   const { data: comments, error: commentsError } = await supabase
     .from("comments")
-    .select("id, news_id, author_name, body, created_at, status, moderated_at, moderated_by, is_anonymous, image_url")
+    .select("id, news_id, user_id, author_name, body, created_at, status, moderated_at, moderated_by, is_anonymous, image_url")
     .eq("news_id", article.id)
     .order("created_at", { ascending: false });
 
+  const commentRows = (comments ?? []) as ArticleComment[];
+  const userIds = [
+    ...new Set(
+      commentRows
+        .map((comment) => comment.user_id)
+        .filter((userId): userId is string => Boolean(userId)),
+    ),
+  ];
+  const { data: profiles } = userIds.length
+    ? await supabase
+        .from("reader_profiles")
+        .select("*")
+        .in("user_id", userIds)
+    : { data: [] };
+
   return {
     article: article as Article,
-    comments: (comments ?? []) as ArticleComment[],
+    comments: commentRows,
+    commentProfiles: new Map(
+      (profiles ?? []).map((profile) => [profile.user_id, profile as ReaderProfile]),
+    ),
     configured: true,
     databaseError: Boolean(commentsError),
   };

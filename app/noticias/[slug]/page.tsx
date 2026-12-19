@@ -49,6 +49,7 @@ async function ArticleContent({
   if (!result.article && !result.databaseError) notFound();
   const article = result.article;
   const isAdmin = Boolean(user?.app_metadata.role === "admin");
+  const commentProfiles = result.commentProfiles;
   const visibleCommentCount = article
     ? result.comments.filter((comment) => !comment.status || comment.status === "visible").length
     : 0;
@@ -99,7 +100,13 @@ async function ArticleContent({
               const moderated = comment.status === "hidden" || comment.status === "deleted";
               return (
                 <article className="comment-item" key={comment.id}>
-                  {!moderated && <div className="comment-avatar">{comment.author_name.slice(0, 2).toUpperCase()}</div>}
+                  {!moderated && (
+                    <Link className="comment-avatar" href={comment.user_id ? `/perfil/${comment.user_id}` : "/login"} aria-label={`Ver perfil de ${comment.author_name}`}>
+                      {comment.user_id && commentProfiles.get(comment.user_id)?.avatar_url ? (
+                        <Image alt="" fill sizes="31px" src={commentProfiles.get(comment.user_id)!.avatar_url!} />
+                      ) : comment.author_name.slice(0, 2).toUpperCase()}
+                    </Link>
+                  )}
                   <div className="comment-content">
                     {!moderated ? (
                       <>

@@ -125,3 +125,6 @@ create policy "Users upload their profile image"
 on storage.objects for insert
 to authenticated
 with check (bucket_id = 'profile-images');
+
+grant select (id, news_id, user_id, author_name, body, created_at, status, moderated_at, moderated_by, is_anonymous, image_url)
+  on table public.comments to anon, authenticated;

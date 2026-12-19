@@ -76,6 +76,7 @@ export type Article = {
 export type ArticleComment = {
   id: string;
   news_id: string;
+  user_id: string | null;
   author_name: string;
   body: string;
   created_at: string;
@@ -86,7 +87,7 @@ export type ArticleComment = {
   image_url: string | null;
 };
 
-type CommentRow = ArticleComment & { user_id: string | null };
+type CommentRow = ArticleComment;
 
 type Table<Row, Insert, Update> = {
   Row: Row;

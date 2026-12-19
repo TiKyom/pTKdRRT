@@ -1953,12 +1953,19 @@ input:focus-visible {
   width: 31px;
   height: 31px;
   flex: 0 0 31px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--mint);
   color: var(--forest);
   font-size: 9px;
   font-weight: 700;
+}
+
+.comment-avatar img {
+  object-fit: cover;
 }
 
 .comment-content {
@@ -1989,6 +1996,14 @@ input:focus-visible {
   line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .comment-content p,
+:root[data-theme="dark"] .comment-meta b,
+:root[data-theme="dark"] .comment-meta time,
+:root[data-theme="dark"] .comment-form label,
+:root[data-theme="dark"] .comment-form-foot small {
+  color: #edf3ef;
 }
 
 .comment-image {

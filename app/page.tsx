@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { getCommunityStats, getNewsFeed } from "@/lib/news";
 import { HomeFeed } from "@/app/home-feed";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export default function Home() {
   return (
@@ -30,6 +31,18 @@ async function HomeContent() {
         isAdmin: user.app_metadata.role === "admin",
       }
     : null;
+  let profile: { avatar_url: string | null; handle: string | null } | null = null;
+  if (user && isSupabaseConfigured()) {
+    const supabase = await createClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("reader_profiles")
+        .select("avatar_url, handle")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      profile = data;
+    }
+  }
 
   return (
     <HomeFeed
@@ -38,6 +51,7 @@ async function HomeContent() {
       databaseError={feed.databaseError}
       user={currentUser}
       registeredCount={community.registered}
+      profile={profile}
     />
   );
 }

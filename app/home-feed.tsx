@@ -15,13 +15,14 @@ type HomeFeedProps = {
   databaseError: boolean;
   user: { id: string; email: string; displayName: string; isAdmin: boolean } | null;
   registeredCount: number;
+  profile: { avatar_url: string | null; handle: string | null } | null;
 };
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("es", { day: "numeric", month: "short" }).format(new Date(value));
 }
 
-export function HomeFeed({ articles, configured, databaseError, user, registeredCount }: HomeFeedProps) {
+export function HomeFeed({ articles, configured, databaseError, user, registeredCount, profile }: HomeFeedProps) {
   const [activeSection, setActiveSection] = useState<(typeof sections)[number]>("Portada");
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">(
@@ -233,6 +234,23 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
 
         <section className="archive-strip" id="archivo"><div><p className="overline">MEMORIA DEL REINO</p><h2>Todo lo que fuimos, a un clic.</h2><p>Consulta las crónicas y conversaciones que han dado forma a Tluexia.</p></div><Link href="/noticias" className="archive-button">Explorar las noticias <span aria-hidden="true">→</span></Link><span className="archive-watermark" aria-hidden="true">TK</span></section>
       </main>
+
+      {user && (
+        <div className="forum-profile-dock">
+          <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+            {profile?.avatar_url ? (
+              <Image alt="" fill sizes="34px" src={profile.avatar_url} />
+            ) : (
+              user.displayName.slice(0, 2).toUpperCase()
+            )}
+          </Link>
+          <Link href="/perfil" className="forum-profile-dock-name">
+            <b>{user.displayName}</b>
+            <span>@{profile?.handle ?? "lector"}</span>
+          </Link>
+          <Link href="/perfil" className="forum-profile-settings" aria-label="Configuración">⚙</Link>
+        </div>
+      )}
 
       <footer className="site-footer"><div className="wrap footer-inner"><Link href="/" className="footer-wordmark">Periódico <b>TK</b></Link><span>Del Reino Real de Tluexia · Desde el año 216</span><Link href="/login">La comunidad <span aria-hidden="true">↗</span></Link></div></footer>
     </div>
