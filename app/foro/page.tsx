@@ -141,15 +141,15 @@ async function ForumFeed({ searchParams }: { searchParams: Promise<{ error?: str
       {user && (
         <div className="forum-profile-dock">
           {profiles.get(user.id)?.avatar_url ? (
-            <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+            <Link className="forum-avatar small" href={`/perfil/${user.id}`} aria-label="Abrir perfil">
               <Image alt="" fill sizes="34px" src={profiles.get(user.id)!.avatar_url!} />
             </Link>
           ) : (
-            <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+            <Link className="forum-avatar small" href={`/perfil/${user.id}`} aria-label="Abrir perfil">
               {(typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : "Lector").slice(0, 2).toUpperCase()}
             </Link>
           )}
-          <Link href="/perfil" className="forum-profile-dock-name">
+          <Link href={`/perfil/${user.id}`} className="forum-profile-dock-name">
             <b>{typeof user.user_metadata.display_name === "string" ? user.user_metadata.display_name : "Lector"}</b>
             <span>@{profiles.get(user.id)?.handle ?? "lector"}</span>
           </Link>

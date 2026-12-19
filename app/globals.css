@@ -3073,6 +3073,16 @@ input:focus-visible {
   box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
 }
 
+.forum-profile-dock::after {
+  content: "";
+  width: 1px;
+  height: 38px;
+  position: absolute;
+  right: 50px;
+  background: var(--line);
+  pointer-events: none;
+}
+
 .forum-profile-dock-name {
   min-width: 0;
   display: grid;

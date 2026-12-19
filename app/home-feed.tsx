@@ -237,14 +237,14 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
 
       {user && (
         <div className="forum-profile-dock">
-          <Link className="forum-avatar small" href="/perfil" aria-label="Abrir configuración de perfil">
+          <Link className="forum-avatar small" href={`/perfil/${user.id}`} aria-label="Abrir perfil">
             {profile?.avatar_url ? (
               <Image alt="" fill sizes="34px" src={profile.avatar_url} />
             ) : (
               user.displayName.slice(0, 2).toUpperCase()
             )}
           </Link>
-          <Link href="/perfil" className="forum-profile-dock-name">
+          <Link href={`/perfil/${user.id}`} className="forum-profile-dock-name">
             <b>{user.displayName}</b>
             <span>@{profile?.handle ?? "lector"}</span>
           </Link>
