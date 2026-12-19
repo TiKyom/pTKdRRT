@@ -166,7 +166,7 @@ export function HomeFeed({ articles, configured, databaseError, user, registered
               <article className="lead-story">
                 <div className={featuredArticle.image_url ? "lead-art has-cover" : "lead-art"} role="img" aria-label={featuredArticle.image_url ? featuredArticle.title : "El puente de Carlos y el castillo de Praga al anochecer"} style={featuredArticle.image_width && featuredArticle.image_height ? { aspectRatio: `${featuredArticle.image_width} / ${featuredArticle.image_height}` } : undefined}>
                   {featuredArticle.image_url && <Image alt={featuredArticle.title} className="lead-cover-image" fill priority sizes="(max-width: 820px) 100vw, 55vw" src={featuredArticle.image_url} />}
-                  <div className="art-caption"><span>{featuredArticle.image_url ? "IMAGEN DE LA NOTICIA" : "PUENTE DE CARLOS · PRAGA"}</span><span>{featuredArticle.image_url ? "PORTADA TK" : "FOTO: WILLIAM ZHANG / UNSPLASH"}</span></div>
+                  {!featuredArticle.image_url && <div className="art-caption"><span>PUENTE DE CARLOS · PRAGA</span><span>FOTO: WILLIAM ZHANG / UNSPLASH</span></div>}
                   <div className="art-seal" aria-hidden="true">✳</div>
                 </div>
                 <div className="lead-copy">
