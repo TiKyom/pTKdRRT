@@ -33,6 +33,12 @@ const demoRumors: Rumor[] = [
   },
 ];
 
+function truncateRumorPreview(body: string) {
+  const normalized = body.replace(/\s+/g, " ").trim();
+  if (normalized.length <= 110) return normalized;
+  return `${normalized.slice(0, 107).trimEnd()}...`;
+}
+
 export default function RumorsPage({
   searchParams,
 }: {
@@ -113,7 +119,7 @@ async function RumorsContent({
                     <Image alt="Imagen adjunta al rumor" fill sizes="(max-width: 760px) 100vw, 560px" src={rumor.image_url} />
                   </div>
                 )}
-                <p className="rumor-card-body">{rumor.status === "hidden" || rumor.status === "deleted" ? "Esta confidencia fue ocultada por un moderador." : rumor.body}</p>
+                <p className="rumor-card-body">{rumor.status === "hidden" || rumor.status === "deleted" ? "Esta confidencia fue ocultada por un moderador." : truncateRumorPreview(rumor.body)}</p>
               </Link>
               {isAdmin && (
                 <div className="rumor-moderation">
