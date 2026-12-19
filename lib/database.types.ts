@@ -188,6 +188,21 @@ export type Database = {
         { post_id: string; user_id: string; created_at?: string },
         never
       >;
+      forum_reply_likes: Table<
+        { reply_id: string; user_id: string; created_at: string },
+        { reply_id: string; user_id: string; created_at?: string },
+        never
+      >;
+      forum_reply_reposts: Table<
+        { reply_id: string; user_id: string; created_at: string },
+        { reply_id: string; user_id: string; created_at?: string },
+        never
+      >;
+      forum_reply_saves: Table<
+        { reply_id: string; user_id: string; created_at: string },
+        { reply_id: string; user_id: string; created_at?: string },
+        never
+      >;
     };
     Views: {
       news_comment_counts: {

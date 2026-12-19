@@ -52,6 +52,24 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
     user ? supabase.from("forum_post_reposts").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
     user ? supabase.from("forum_post_saves").select("post_id").eq("post_id", id).eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const replyIds = replies.map((reply) => reply.id);
+  const [
+    { data: replyLikeRows },
+    { data: replyRepostRows },
+    { data: replySaveRows },
+    { data: ownReplyLikeRows },
+    { data: ownReplyRepostRows },
+    { data: ownReplySaveRows },
+  ] = replyIds.length
+    ? await Promise.all([
+        supabase.from("forum_reply_likes").select("reply_id").in("reply_id", replyIds),
+        supabase.from("forum_reply_reposts").select("reply_id").in("reply_id", replyIds),
+        supabase.from("forum_reply_saves").select("reply_id").in("reply_id", replyIds),
+        user ? supabase.from("forum_reply_likes").select("reply_id").in("reply_id", replyIds).eq("user_id", user.id) : Promise.resolve({ data: [] }),
+        user ? supabase.from("forum_reply_reposts").select("reply_id").in("reply_id", replyIds).eq("user_id", user.id) : Promise.resolve({ data: [] }),
+        user ? supabase.from("forum_reply_saves").select("reply_id").in("reply_id", replyIds).eq("user_id", user.id) : Promise.resolve({ data: [] }),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
 
   return (
     <main className="forum-thread-page">
@@ -150,6 +168,22 @@ async function ForumThread({ params }: { params: Promise<{ id: string }> }) {
                     )}
                   </div>
                 )}
+                <ForumActions
+                  postId={forumPost.id}
+                  replyId={reply.id}
+                  targetType="reply"
+                  returnTo={`/foro/${forumPost.id}`}
+                  counts={{
+                    replies: 0,
+                    likes: (replyLikeRows ?? []).filter((row) => row.reply_id === reply.id).length,
+                    reposts: (replyRepostRows ?? []).filter((row) => row.reply_id === reply.id).length,
+                    saves: (replySaveRows ?? []).filter((row) => row.reply_id === reply.id).length,
+                  }}
+                  liked={(ownReplyLikeRows ?? []).some((row) => row.reply_id === reply.id)}
+                  reposted={(ownReplyRepostRows ?? []).some((row) => row.reply_id === reply.id)}
+                  saved={(ownReplySaveRows ?? []).some((row) => row.reply_id === reply.id)}
+                  signedIn={Boolean(user)}
+                />
               </div>
             </article>
           ))}

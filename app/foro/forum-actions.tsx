@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { toggleForumLike, toggleForumRepost, toggleForumSave } from "@/app/actions/forum";
+import { toggleForumLike, toggleForumRepost, toggleForumSave, toggleForumReplyLike, toggleForumReplyRepost, toggleForumReplySave } from "@/app/actions/forum";
 
 type ForumActionCounts = {
   replies: number;
@@ -12,6 +12,8 @@ type ForumActionCounts = {
 
 export function ForumActions({
   postId,
+  replyId,
+  targetType = "post",
   returnTo,
   counts,
   liked,
@@ -20,6 +22,8 @@ export function ForumActions({
   signedIn,
 }: {
   postId: string;
+  replyId?: string;
+  targetType?: "post" | "reply";
   returnTo: string;
   counts: ForumActionCounts;
   liked: boolean;
@@ -28,6 +32,12 @@ export function ForumActions({
   signedIn: boolean;
 }) {
   const loginTarget = signedIn ? "" : `/login?next=${encodeURIComponent(returnTo)}`;
+  const likeAction = targetType === "reply" ? toggleForumReplyLike : toggleForumLike;
+  const repostAction = targetType === "reply" ? toggleForumReplyRepost : toggleForumRepost;
+  const saveAction = targetType === "reply" ? toggleForumReplySave : toggleForumSave;
+  const targetFields = targetType === "reply"
+    ? <><input name="reply_id" type="hidden" value={replyId ?? ""} /><input name="post_id" type="hidden" value={postId} /></>
+    : <input name="post_id" type="hidden" value={postId} />;
 
   return (
     <div className="forum-engagement-actions" aria-label="Interacciones con la publicación">
@@ -36,8 +46,8 @@ export function ForumActions({
         <b>{counts.replies}</b>
       </Link>
       {signedIn ? (
-        <form action={toggleForumLike}>
-          <input name="post_id" type="hidden" value={postId} />
+        <form action={likeAction}>
+          {targetFields}
           <input name="return_to" type="hidden" value={returnTo} />
           <button className={liked ? "forum-action active like" : "forum-action like"} type="submit" aria-label={liked ? "Quitar me gusta" : "Me gusta"}>
             <span aria-hidden="true">{liked ? "♥" : "♡"}</span><b>{counts.likes}</b>
@@ -49,8 +59,8 @@ export function ForumActions({
         </Link>
       )}
       {signedIn ? (
-        <form action={toggleForumRepost}>
-          <input name="post_id" type="hidden" value={postId} />
+        <form action={repostAction}>
+          {targetFields}
           <input name="return_to" type="hidden" value={returnTo} />
           <button className={reposted ? "forum-action active repost" : "forum-action repost"} type="submit" aria-label={reposted ? "Quitar repost" : "Repostear"}>
             <span aria-hidden="true">↻</span><b>{counts.reposts}</b>
@@ -62,8 +72,8 @@ export function ForumActions({
         </Link>
       )}
       {signedIn ? (
-        <form action={toggleForumSave}>
-          <input name="post_id" type="hidden" value={postId} />
+        <form action={saveAction}>
+          {targetFields}
           <input name="return_to" type="hidden" value={returnTo} />
           <button className={saved ? "forum-action active save" : "forum-action save"} type="submit" aria-label={saved ? "Quitar guardado" : "Guardar"}>
             <span aria-hidden="true">{saved ? "▰" : "▱"}</span><b>{counts.saves}</b>

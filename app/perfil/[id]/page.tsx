@@ -60,6 +60,7 @@ async function PublicProfile({
   let posts: ForumPost[] = [];
   let replies: ForumReply[] = [];
   let repostRows: { post_id: string }[] = [];
+  let mediaItems: Array<{ id: string; postId: string; imageUrl: string; width: number; height: number }> = [];
 
   if (activeTab === "posts") {
     const { data } = await supabase
@@ -85,14 +86,35 @@ async function PublicProfile({
       .order("created_at", { ascending: false });
     repostRows = data ?? [];
   } else {
-    const { data } = await supabase
+    const [{ data: postMedia }, { data: replyMedia }] = await Promise.all([
+      supabase
       .from("forum_posts")
       .select("*")
       .eq("user_id", id)
       .eq("status", "visible")
       .not("image_url", "is", null)
-      .order("created_at", { ascending: false });
-    posts = (data ?? []) as ForumPost[];
+      .order("created_at", { ascending: false }),
+      supabase
+      .from("forum_replies")
+      .select("id, post_id, image_url, image_width, image_height")
+      .eq("user_id", id)
+      .eq("status", "visible")
+      .not("image_url", "is", null)
+      .order("created_at", { ascending: false }),
+    ]);
+    const postRows = (postMedia ?? []) as ForumPost[];
+    mediaItems = [
+      ...postRows.flatMap((post) =>
+        post.image_url && post.image_width && post.image_height
+          ? [{ id: post.id, postId: post.id, imageUrl: post.image_url, width: post.image_width, height: post.image_height }]
+          : [],
+      ),
+      ...((replyMedia ?? []) as Array<{ id: string; post_id: string; image_url: string; image_width: number; image_height: number }>).flatMap((reply) =>
+        reply.image_url
+          ? [{ id: reply.id, postId: reply.post_id, imageUrl: reply.image_url, width: reply.image_width, height: reply.image_height }]
+          : [],
+      ),
+    ];
   }
 
   const repostPostIds = repostRows.map((row) => row.post_id);
@@ -150,24 +172,54 @@ async function PublicProfile({
           <Link className={activeTab === "multimedia" ? "active" : ""} href={`/perfil/${id}?tab=multimedia`}>Multimedia</Link>
         </nav>
         <section className="profile-content-list" aria-live="polite">
-          {activeTab === "respuestas" ? (
+          {activeTab === "multimedia" ? (
+            mediaItems.length > 0 ? (
+              <div className="profile-media-grid">
+                {mediaItems.map((item) => (
+                  <Link href={`/foro/${item.postId}`} key={item.id} className="profile-media-item">
+                    <Image alt="Contenido multimedia publicado" fill sizes="(max-width: 760px) 50vw, 250px" src={item.imageUrl} />
+                  </Link>
+                ))}
+              </div>
+            ) : <p className="profile-empty">Todavía no publicó contenido multimedia.</p>
+          ) : activeTab === "respuestas" ? (
             replies.length > 0 ? replies.map((reply) => (
-              <Link className="profile-content-row" href={`/foro/${reply.post_id}`} key={reply.id}>
-                <b>{profile.display_name ?? "Lector"} respondió</b>
-                <p>{reply.body}</p>
-              </Link>
+              <article className="profile-content-row profile-feed-row" key={reply.id}>
+                {profile.avatar_url ? (
+                  <Link className="forum-avatar small" href={`/perfil/${id}`}><Image alt="" fill sizes="34px" src={profile.avatar_url} /></Link>
+                ) : (
+                  <Link className="forum-avatar small" href={`/perfil/${id}`}>{(profile.display_name ?? "Lector").slice(0, 2).toUpperCase()}</Link>
+                )}
+                <Link className="profile-feed-copy" href={`/foro/${reply.post_id}`}>
+                  <b>{profile.display_name ?? "Lector"} respondió</b>
+                  <p>{reply.body}</p>
+                  {reply.image_url && reply.image_width && reply.image_height && (
+                    <div className="forum-post-image" style={{ aspectRatio: `${reply.image_width} / ${reply.image_height}` }}>
+                      <Image alt="Imagen de la respuesta" fill sizes="(max-width: 760px) 100vw, 620px" src={reply.image_url} />
+                    </div>
+                  )}
+                </Link>
+              </article>
             )) : <p className="profile-empty">Todavía no respondió a ninguna publicación.</p>
           ) : (
             posts.length > 0 ? posts.map((post) => (
-              <Link className="profile-content-row" href={`/foro/${post.id}`} key={post.id}>
-                {activeTab === "reposts" && <b>{profile.display_name ?? "Lector"} repostó</b>}
-                <p>{post.body}</p>
-                {post.image_url && post.image_width && post.image_height && (
-                  <div className="forum-post-image" style={{ aspectRatio: `${post.image_width} / ${post.image_height}` }}>
-                    <Image alt="Imagen de la publicación" fill sizes="(max-width: 760px) 100vw, 620px" src={post.image_url} />
-                  </div>
+              <article className="profile-content-row profile-feed-row" key={post.id}>
+                {profile.avatar_url ? (
+                  <Link className="forum-avatar small" href={`/perfil/${id}`}><Image alt="" fill sizes="34px" src={profile.avatar_url} /></Link>
+                ) : (
+                  <Link className="forum-avatar small" href={`/perfil/${id}`}>{(profile.display_name ?? "Lector").slice(0, 2).toUpperCase()}</Link>
                 )}
-              </Link>
+                <Link className="profile-feed-copy" href={`/foro/${post.id}`}>
+                  {activeTab === "reposts" && <b>{profile.display_name ?? "Lector"} repostó</b>}
+                  {activeTab !== "reposts" && <b>{profile.display_name ?? "Lector"}</b>}
+                  <p>{post.body}</p>
+                  {post.image_url && post.image_width && post.image_height && (
+                    <div className="forum-post-image" style={{ aspectRatio: `${post.image_width} / ${post.image_height}` }}>
+                      <Image alt="Imagen de la publicación" fill sizes="(max-width: 760px) 100vw, 620px" src={post.image_url} />
+                    </div>
+                  )}
+                </Link>
+              </article>
             )) : <p className="profile-empty">No hay publicaciones en esta sección.</p>
           )}
         </section>

@@ -88,3 +88,73 @@ on public.forum_post_saves for all
 to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
+
+create table if not exists public.forum_reply_likes (
+  reply_id uuid not null references public.forum_replies (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (reply_id, user_id)
+);
+
+create table if not exists public.forum_reply_reposts (
+  reply_id uuid not null references public.forum_replies (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (reply_id, user_id)
+);
+
+create table if not exists public.forum_reply_saves (
+  reply_id uuid not null references public.forum_replies (id) on delete cascade,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (reply_id, user_id)
+);
+
+alter table public.forum_reply_likes enable row level security;
+alter table public.forum_reply_reposts enable row level security;
+alter table public.forum_reply_saves enable row level security;
+
+revoke all on table public.forum_reply_likes from anon, authenticated;
+revoke all on table public.forum_reply_reposts from anon, authenticated;
+revoke all on table public.forum_reply_saves from anon, authenticated;
+
+grant select on table public.forum_reply_likes to anon, authenticated;
+grant select on table public.forum_reply_reposts to anon, authenticated;
+grant select on table public.forum_reply_saves to authenticated;
+grant insert (reply_id, user_id) on table public.forum_reply_likes to authenticated;
+grant insert (reply_id, user_id) on table public.forum_reply_reposts to authenticated;
+grant insert (reply_id, user_id) on table public.forum_reply_saves to authenticated;
+grant delete on table public.forum_reply_likes to authenticated;
+grant delete on table public.forum_reply_reposts to authenticated;
+grant delete on table public.forum_reply_saves to authenticated;
+
+drop policy if exists "Forum reply likes are publicly readable" on public.forum_reply_likes;
+create policy "Forum reply likes are publicly readable"
+on public.forum_reply_likes for select to anon, authenticated using (true);
+
+drop policy if exists "Forum reply reposts are publicly readable" on public.forum_reply_reposts;
+create policy "Forum reply reposts are publicly readable"
+on public.forum_reply_reposts for select to anon, authenticated using (true);
+
+drop policy if exists "Users read their own forum reply saves" on public.forum_reply_saves;
+create policy "Users read their own forum reply saves"
+on public.forum_reply_saves for select to authenticated
+using (user_id = (select auth.uid()));
+
+drop policy if exists "Users add and remove forum reply likes" on public.forum_reply_likes;
+create policy "Users add and remove forum reply likes"
+on public.forum_reply_likes for all to authenticated
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
+
+drop policy if exists "Users add and remove forum reply reposts" on public.forum_reply_reposts;
+create policy "Users add and remove forum reply reposts"
+on public.forum_reply_reposts for all to authenticated
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
+
+drop policy if exists "Users add and remove forum reply saves" on public.forum_reply_saves;
+create policy "Users add and remove forum reply saves"
+on public.forum_reply_saves for all to authenticated
+using (user_id = (select auth.uid()))
+with check (user_id = (select auth.uid()));
