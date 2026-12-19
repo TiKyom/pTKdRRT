@@ -2627,13 +2627,9 @@ input:focus-visible {
   line-height: 1.55;
   white-space: normal;
   overflow-wrap: break-word;
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  height: calc(3.1em + 30px);
-  text-overflow: ellipsis;
+  height: 86px;
 }
 
 .rumor-moderation {
