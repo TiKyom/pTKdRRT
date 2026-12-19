@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { updateProfile, updateProfileImage } from "@/app/actions/profile";
+import { updateProfile, updateProfileBanner, updateProfileImage } from "@/app/actions/profile";
 import type { ReaderProfile } from "@/lib/database.types";
 
 export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
@@ -16,6 +16,7 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
   const [dragStart, setDragStart] = useState<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const [isApplying, setIsApplying] = useState(false);
   const [stageSize, setStageSize] = useState(360);
+  const [bannerDimensions, setBannerDimensions] = useState({ width: 0, height: 0 });
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -58,6 +59,22 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
     setPan({ x: 0, y: 0 });
     if (sourceUrl) URL.revokeObjectURL(sourceUrl);
     setSourceUrl("");
+  }
+
+  async function readBannerDimensions(file: File | undefined) {
+    setBannerDimensions({ width: 0, height: 0 });
+    if (!file) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      if (bitmap.width > 12000 || bitmap.height > 12000) {
+        setImageError("El banner no puede superar 12.000 px por lado.");
+      } else {
+        setBannerDimensions({ width: bitmap.width, height: bitmap.height });
+      }
+      bitmap.close();
+    } catch {
+      setImageError("No se pudo leer el banner.");
+    }
   }
 
   function clampPan(nextX: number, nextY: number, nextZoom = zoom) {
@@ -180,6 +197,27 @@ export function ProfileSettings({ profile }: { profile: ReaderProfile }) {
           />
         </label>
         {imageError && <p className="profile-notice error" role="alert">{imageError}</p>}
+      </form>
+
+      <form action={updateProfileBanner} className="profile-banner-editor">
+        <input name="banner_width" type="hidden" value={bannerDimensions.width || ""} />
+        <input name="banner_height" type="hidden" value={bannerDimensions.height || ""} />
+        {profile.banner_url && (
+          <div className="profile-banner-preview">
+            <Image alt="Vista previa del banner" fill sizes="260px" src={profile.banner_url} />
+          </div>
+        )}
+        <label className="profile-upload-button">
+          Cambiar banner
+          <input
+            accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+            name="image"
+            onChange={(event) => void readBannerDimensions(event.currentTarget.files?.[0])}
+            type="file"
+            required
+          />
+        </label>
+        <button type="submit">Guardar banner</button>
       </form>
 
       <form action={updateProfile} className="profile-edit-form">

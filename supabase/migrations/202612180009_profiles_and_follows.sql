@@ -4,6 +4,9 @@ alter table public.reader_profiles
   add column if not exists avatar_url text,
   add column if not exists avatar_width integer,
   add column if not exists avatar_height integer,
+  add column if not exists banner_url text,
+  add column if not exists banner_width integer,
+  add column if not exists banner_height integer,
   add column if not exists updated_at timestamptz not null default now();
 
 alter table public.reader_profiles
@@ -17,6 +20,17 @@ alter table public.reader_profiles
   check (
     handle is null
     or handle ~ '^[a-zA-Z0-9_]{3,30}$'
+  );
+
+alter table public.reader_profiles
+  drop constraint if exists reader_profiles_banner_dimensions_check,
+  add constraint reader_profiles_banner_dimensions_check
+  check (
+    (banner_width is null and banner_height is null)
+    or (
+      banner_width between 1 and 12000
+      and banner_height between 1 and 12000
+    )
   );
 
 create unique index if not exists reader_profiles_handle_unique
@@ -62,7 +76,7 @@ to authenticated
 using (user_id = (select auth.uid()))
 with check (user_id = (select auth.uid()));
 
-grant update (display_name, handle, bio, avatar_url, avatar_width, avatar_height, updated_at)
+grant update (display_name, handle, bio, avatar_url, avatar_width, avatar_height, banner_url, banner_width, banner_height, updated_at)
   on table public.reader_profiles to authenticated;
 
 create table if not exists public.user_follows (

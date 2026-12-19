@@ -46,6 +46,7 @@ export async function updateProfile(formData: FormData) {
   }
 
   revalidatePath("/perfil");
+  revalidatePath(`/perfil/${user.id}`);
   revalidatePath("/foro");
   redirect("/perfil?notice=guardado");
 }
@@ -94,8 +95,51 @@ export async function updateProfileImage(formData: FormData) {
   if (error) redirect("/perfil?error=foto");
 
   revalidatePath("/perfil");
+  revalidatePath(`/perfil/${user.id}`);
   revalidatePath("/foro");
   redirect("/perfil?notice=foto");
+}
+
+export async function updateProfileBanner(formData: FormData) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?error=sesion&next=%2Fperfil");
+
+  const image = formData.get("image");
+  if (!(image instanceof File) || image.size === 0) redirect("/perfil?error=banner");
+  if (!allowedTypes.has(image.type) || image.size > MAX_IMAGE_BYTES) redirect("/perfil?error=banner");
+
+  const width = Number(formData.get("banner_width") ?? 0);
+  const height = Number(formData.get("banner_height") ?? 0);
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 12000 || height > 12000) {
+    redirect("/perfil?error=banner");
+  }
+
+  const supabase = await createClient();
+  if (!supabase) redirect("/perfil?error=configuracion");
+
+  const extension = image.type.split("/")[1].replace("jpeg", "jpg");
+  const path = `${user.id}/banner-${crypto.randomUUID()}.${extension}`;
+  const { error: uploadError } = await supabase.storage
+    .from("profile-images")
+    .upload(path, image, { contentType: image.type, upsert: false });
+  if (uploadError) redirect("/perfil?error=banner");
+
+  const url = supabase.storage.from("profile-images").getPublicUrl(path).data.publicUrl;
+  const { error } = await supabase
+    .from("reader_profiles")
+    .update({
+      banner_url: url,
+      banner_width: width,
+      banner_height: height,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", user.id);
+  if (error) redirect("/perfil?error=banner");
+
+  revalidatePath("/perfil");
+  revalidatePath(`/perfil/${user.id}`);
+  revalidatePath("/foro");
+  redirect("/perfil?notice=banner");
 }
 
 export async function toggleFollow(formData: FormData) {

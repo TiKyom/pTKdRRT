@@ -50,6 +50,9 @@ export type ReaderProfile = {
   avatar_url: string | null;
   avatar_width: number | null;
   avatar_height: number | null;
+  banner_url: string | null;
+  banner_width: number | null;
+  banner_height: number | null;
   created_at: string;
   updated_at: string;
 };

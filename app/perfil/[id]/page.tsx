@@ -50,6 +50,13 @@ async function PublicProfile({ params }: { params: Promise<{ id: string }> }) {
           <h1>Perfil</h1>
         </header>
         <section className="public-profile-card">
+          {profile.banner_url ? (
+            <div className="public-profile-banner">
+              <Image alt="" fill sizes="760px" src={profile.banner_url} />
+            </div>
+          ) : (
+            <div className="public-profile-banner placeholder" aria-hidden="true" />
+          )}
           {profile.avatar_url ? (
             <div className="profile-avatar-large">
               <Image alt={profile.display_name ?? "Perfil"} fill sizes="120px" src={profile.avatar_url} />

@@ -48,6 +48,7 @@ async function OwnProfile({ searchParams }: { searchParams: Promise<{ error?: st
     publicar: "No se pudo actualizar el perfil.",
     configuracion: "La conexión no está disponible.",
     foto: "La foto debe ser válida y pesar 8 MB como máximo.",
+    banner: "El banner debe ser válido y pesar 8 MB como máximo.",
   };
 
   return (
@@ -58,7 +59,7 @@ async function OwnProfile({ searchParams }: { searchParams: Promise<{ error?: st
           <h1>Configuración</h1>
         </header>
         {query.error && <div className="profile-notice error" role="alert">{errors[query.error] ?? "No se pudo guardar."}</div>}
-        {query.notice && <div className="profile-notice" role="status">{query.notice === "foto" ? "Foto actualizada." : "Perfil actualizado."}</div>}
+        {query.notice && <div className="profile-notice" role="status">{query.notice === "foto" ? "Foto actualizada." : query.notice === "banner" ? "Banner actualizado." : "Perfil actualizado."}</div>}
         <div className="profile-summary">
           <b>@{profile.handle ?? "lector"}</b>
           <span>{following ?? 0} siguiendo · {followers ?? 0} seguidores</span>

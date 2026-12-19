@@ -61,6 +61,7 @@ El panel aparece en `/admin/noticias`. Los Server Actions verifican la sesión y
 - El interruptor superior permite alternar entre modo claro y oscuro; la preferencia se guarda en el navegador.
 - El formulario de administración permite subir una portada o insertar fotos en el texto donde esté el cursor. Los bloques internos se guardan como `![texto alternativo|1200x800](URL)` y se pueden mover, editar o quitar desde el campo de noticia.
 - El editor permite subir una foto opcional del autor; se muestra junto a su nombre en la portada y en el artículo.
+- Los perfiles pueden configurarse desde `/perfil` y incluyen foto, banner, nombre público, usuario, biografía y contraseña.
 - Los archivos aceptados son JPG, PNG, WebP, GIF y AVIF hasta 8 MB. Los marcos conservan la proporción real de cada imagen.
 - La migración carga noticias de demostración en la base. El contenido inicial puede editarse o eliminarse desde el panel.
 
